@@ -1,0 +1,286 @@
+name: Pilotlight
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "14.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    MARKETING_VERSION: "1.6"
+    CURRENT_PROJECT_VERSION: "8"
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    DEVELOPMENT_TEAM: KNMRPVJV99
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    # iCloud alerts need the iCloud capability in the provisioning profile.
+    # Off until the App ID is set up (see README > iCloud alerts); on with
+    # PL_CLOUD=-Cloud PL_CLOUD_CONTAINER=iCloud.com.rosserlabs.pilotlight.
+    PL_CLOUD: ""
+    PL_CLOUD_CONTAINER: ""
+    PL_CLOUD_ENV: Development
+
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.0"
+
+targetTemplates:
+  App:
+    type: application
+    platform: macOS
+    sources:
+      - path: Pilotlight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight
+        PRODUCT_NAME: Pilotlight
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+
+targets:
+  # Direct download edition: not sandboxed, so it can list processes and read
+  # Docker; updates itself with Sparkle. Signed with Developer ID + notarized.
+  Pilotlight:
+    templates: [App]
+    dependencies:
+      - package: Sparkle
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Config/Direct$(PL_CLOUD).entitlements
+        # Developer ID for downloads; no provisioning profile needed.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Apple Development
+        OTHER_CODE_SIGN_FLAGS: --timestamp
+        # The private half is in the login keychain, account "pilotlight".
+        PULSEWATCH_FEED_URL: https://raw.githubusercontent.com/cmall/pilotlight/main/appcast.xml
+        PULSEWATCH_ED_KEY: jH8+ob1TxyIhREC/2eUsYDdl2mfekwULKW232WGiUyw=
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: Developer ID Application
+          # Notarization rejects get-task-allow.
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    info:
+      path: Config/Info-Direct.plist
+      properties:
+        CFBundleDisplayName: Pilotlight
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: ""
+        PilotlightCloudContainer: $(PL_CLOUD_CONTAINER)
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: Pilotlight finds and connects to your other Macs on the local network to show their CPU, memory and network usage.
+        NSBonjourServices:
+          - _pulsewatch._tcp
+        SUFeedURL: $(PULSEWATCH_FEED_URL)
+        SUPublicEDKey: $(PULSEWATCH_ED_KEY)
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 14400
+
+  # Mac App Store edition: sandboxed. No per-process detail or Docker (the
+  # sandbox blocks both), and the App Store handles updates.
+  PilotlightAppStore:
+    templates: [App]
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Config/AppStore$(PL_CLOUD).entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
+        # Both editions are called Pilotlight.app; keep them apart.
+        CONFIGURATION_BUILD_DIR: $(BUILD_DIR)/$(CONFIGURATION)-AppStore
+    info:
+      path: Config/Info-AppStore.plist
+      properties:
+        CFBundleDisplayName: Pilotlight
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: ""
+        PilotlightCloudContainer: $(PL_CLOUD_CONTAINER)
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: Pilotlight finds and connects to your other Macs on the local network to show their CPU, memory and network usage.
+        NSBonjourServices:
+          - _pulsewatch._tcp
+
+  # iPhone and iPad app: shows what the Macs report. Same bundle ID as the Mac
+  # app, so the App Store can sell them as one purchase.
+  PilotlightMobile:
+    type: application
+    platform: iOS
+    sources:
+      - path: Pilotlight/Shared
+      - path: Pilotlight/Resources/PrivacyInfo.xcprivacy
+      - path: Pilotlight/Monitor/Server.swift
+      - path: Pilotlight/Monitor/PeerLink.swift
+      - path: Pilotlight/Monitor/MonitorService.swift
+      - path: Pilotlight/Views/Components.swift
+      - path: Pilotlight/Views/ServerCard.swift
+      - path: Pilotlight/Views/Theme.swift
+      - path: Pilotlight/Views/ArrangeViews.swift
+      - path: Pilotlight/Views/ArtworkView.swift
+      - path: Pilotlight/Views/DevicePictureView.swift
+      - path: Pilotlight/Views/ServerDetailView.swift
+      - path: Pilotlight/Views/InsightViews.swift
+      - path: Pilotlight/Views/MediaView.swift
+      - path: Pilotlight/Views/InternetView.swift
+      - path: Pilotlight/Views/MetricCharts.swift
+      - path: PilotlightMobile/App
+      - path: PilotlightMobile/Core
+    dependencies:
+      - target: PilotlightWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight
+        PRODUCT_NAME: Pilotlight
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Config/iOS$(PL_CLOUD).entitlements
+    info:
+      path: Config/Info-iOS.plist
+      properties:
+        CFBundleDisplayName: Pilotlight
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [fetch, remote-notification]
+        BGTaskSchedulerPermittedIdentifiers: [com.rosserlabs.pilotlight.refresh]
+        NSLocalNetworkUsageDescription: Pilotlight connects to your Macs on the local network to show how they're doing.
+        NSCameraUsageDescription: Pilotlight uses the camera to scan the pairing code shown on your Mac.
+        NSBonjourServices:
+          - _pulsewatch._tcp
+        PilotlightCloudContainer: $(PL_CLOUD_CONTAINER)
+        PilotlightKeychainGroup: $(AppIdentifierPrefix)com.rosserlabs.pilotlight.shared
+        CFBundleURLTypes:
+          - CFBundleURLName: com.rosserlabs.pilotlight
+            CFBundleURLSchemes: [pilotlight]
+
+  PilotlightWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Pilotlight/Shared
+      - path: PilotlightMobile/Core
+      - path: PilotlightMobile/Widgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Config/Widgets.entitlements
+    info:
+      path: Config/Info-Widgets.plist
+      properties:
+        CFBundleDisplayName: Pilotlight
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: Pilotlight connects to your Macs on the local network to show how they're doing.
+        NSBonjourServices:
+          - _pulsewatch._tcp
+        PilotlightKeychainGroup: $(AppIdentifierPrefix)com.rosserlabs.pilotlight.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  PilotlightTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: PilotlightTests
+    dependencies:
+      - target: Pilotlight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Pilotlight.app/Contents/MacOS/Pilotlight
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  PilotlightMobileTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PilotlightMobileTests
+    dependencies:
+      - target: PilotlightMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight.mobiletests
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Pilotlight.app/Pilotlight
+        BUNDLE_LOADER: $(TEST_HOST)
+
+  # Not part of the normal tests: it needs real Macs. See TourTests.swift.
+  PilotlightMobileUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PilotlightMobileUITests
+    dependencies:
+      - target: PilotlightMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rosserlabs.pilotlight.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        TEST_TARGET_NAME: PilotlightMobile
+
+schemes:
+  PilotlightTour:
+    build:
+      targets:
+        PilotlightMobile: all
+        PilotlightMobileUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - PilotlightMobileUITests
+  PilotlightMobile:
+    build:
+      targets:
+        PilotlightMobile: all
+        PilotlightMobileTests: [test]
+    test:
+      config: Debug
+      targets:
+        - PilotlightMobileTests
+    run:
+      config: Debug
+    archive:
+      config: Release
+  PilotlightAppStore:
+    build:
+      targets:
+        PilotlightAppStore: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  Pilotlight:
+    build:
+      targets:
+        Pilotlight: all
+        PilotlightTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PilotlightTests
+    archive:
+      config: Release

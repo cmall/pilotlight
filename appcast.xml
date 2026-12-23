@@ -9,7 +9,7 @@
       <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[<ul><li>Checks that automatic updates work</li></ul>]]></description>
-      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/main/Pilotlight-1.5.1.zip" type="application/octet-stream" sparkle:edSignature="vfc8+JFdGRmnes7vi6Hs7t/oLJeuq0FduT/Hf1LKvxRpMv4WCo2ZVBBtjTF2Wcwc+u2HIGfBMzqE3SJeZoVNDg==" length="3836800"/>
+      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/releases/Pilotlight-1.5.1.zip" type="application/octet-stream" sparkle:edSignature="vfc8+JFdGRmnes7vi6Hs7t/oLJeuq0FduT/Hf1LKvxRpMv4WCo2ZVBBtjTF2Wcwc+u2HIGfBMzqE3SJeZoVNDg==" length="3836800"/>
     </item>
   </channel>
 </rss>

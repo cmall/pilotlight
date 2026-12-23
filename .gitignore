@@ -1,0 +1,9 @@
+.build/
+DerivedData/
+dist/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+# Private or bulky, kept on this Mac only
+NOTES.md
+design/
