@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Pilotlight</title>
+    <item>
+      <title>1.5</title>
+      <pubDate>Wed, 23 Dec 2026 09:03:31 -0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<ul><li>Sort and group your machines</li><li>Posters for what's playing, watched and downloading</li><li>Updates install by themselves from now on</li></ul>]]></description>
+      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/main/Pilotlight-1.5.zip" type="application/octet-stream" sparkle:edSignature="mmvS0fkhUFM/tYNPlMig9htEE7ZJW3JV5y8hEOKk9h/TbeIPs/XdeRT34ALppY09Txrkivz55GZ3ENuNUaj2Bw==" length="3836804"/>
+    </item>
+  </channel>
+</rss>
