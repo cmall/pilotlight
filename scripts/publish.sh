@@ -6,6 +6,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ "$(git branch --show-current)" = main ] || { echo "Switch to main first."; exit 1; }
+if ! git push --dry-run --quiet origin main; then
+  echo "Can't push to $(git remote get-url origin). Unlock 1Password (it holds the SSH key) and try again."
+  exit 1
+fi
 repo=dist/releases
 version=$(cat "$repo/version") build=$(cat "$repo/build") notes=$(cat "$repo/notes")
 zip="Pilotlight-$version.zip"
@@ -45,9 +49,9 @@ for file in "$zip" Pilotlight.zip pilotlight-linux.tgz; do
 done
 commit=$(git commit-tree "$(GIT_INDEX_FILE=$index git write-tree)" -m "Pilotlight $version")
 rm -f "$index"
-git push --force origin "$commit:refs/heads/releases"
+git push --force origin "${commit}:refs/heads/releases"
 
 git add -A
-git commit -m "Pilotlight $version"
+git diff --cached --quiet || git commit --quiet -m "Pilotlight $version"
 git push origin main
 echo "Published $version."
