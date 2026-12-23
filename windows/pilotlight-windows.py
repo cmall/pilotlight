@@ -6,6 +6,7 @@ parts that read the machine, with calls to Windows itself. It runs as LOCAL
 SERVICE, an account with few rights, and only ever sends.
 """
 import ctypes
+import glob
 import http.client
 import importlib.util
 import json
@@ -67,8 +68,12 @@ def unix_time(filetime):
 def load_openssl():
     folder = os.path.dirname(sys.executable)
     os.add_dll_directory(folder)
-    ctypes.CDLL(os.path.join(folder, "libcrypto-3.dll"))
-    return ctypes.CDLL(os.path.join(folder, "libssl-3.dll"))
+    # On ARM the names end in -arm64.
+    crypto, ssl = (glob.glob(os.path.join(folder, name + "-3*.dll")) for name in ("libcrypto", "libssl"))
+    if not crypto or not ssl:
+        sys.exit("OpenSSL is missing from %s. Run the installer again." % folder)
+    ctypes.CDLL(crypto[0])
+    return ctypes.CDLL(ssl[0])
 
 
 def set_timeouts(sock):
@@ -271,16 +276,27 @@ class Sampler(core.Sampler):
 version = ctypes.WinDLL("version")
 
 
+def drives():
+    """Kernel names for drives: {"\\Device\\HarddiskVolume3": "C:"}"""
+    found, buffer = {}, ctypes.create_unicode_buffer(1024)
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        if kernel32.QueryDosDeviceW(letter + ":", buffer, 1024):
+            found[buffer.value] = letter + ":"
+    return found
+
+
 def program_path(pid):
-    kernel32.OpenProcess.restype = w.HANDLE
-    handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-    if not handle:
+    """Without opening the process, which needs more rights than we have."""
+    text = ctypes.create_unicode_buffer(1024)
+    # A process ID and a UNICODE_STRING for the answer.
+    request = ctypes.create_string_buffer(struct.pack("<QHH4xQ", pid, 0, 2046, ctypes.addressof(text)))
+    if ntdll.NtQuerySystemInformation(88, request, 24, None) & 0xFFFFFFFF:
         return None
-    try:
-        size, buffer = w.DWORD(1024), ctypes.create_unicode_buffer(1024)
-        return buffer.value if kernel32.QueryFullProcessImageNameW(w.HANDLE(handle), 0, buffer, ctypes.byref(size)) else None
-    finally:
-        kernel32.CloseHandle(w.HANDLE(handle))
+    path = text.value
+    for device, letter in drives().items():
+        if path.startswith(device + "\\"):
+            return letter + path[len(device):]
+    return path or None
 
 
 def description(path):
@@ -386,6 +402,7 @@ class PipeHTTP(http.client.HTTPConnection):
 
 class Docker(core.Docker):
     PIPE = r"\\.\pipe\docker_engine"
+    DENIED = "Docker is running, but it only answers administrators and members of docker-users. Run the Pilotlight installer again."
 
     @staticmethod
     def find():

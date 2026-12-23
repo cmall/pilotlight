@@ -171,3 +171,9 @@ A viewer for what the Macs report. It connects straight to them with the same en
 `pilotlight-windows.py` loads the Linux agent for the protocol, history and internet checks, and replaces what reads the machine with Windows calls. `install.ps1` downloads Python's embeddable package from python.org (pinned by checksum), sets up a scheduled task that runs at startup as LOCAL SERVICE, and opens port 52741 to private networks and Tailscale only. Restarts are explained from Windows's own event log.
 
 Every push that touches it is installed and tested on real Windows machines (`.github/workflows/windows.yml`).
+
+## License
+
+[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to help out and [SECURITY.md](SECURITY.md) to report a security problem.
+
+The Mac app includes [Sparkle](https://github.com/sparkle-project/Sparkle) for updates, under [its own license](https://github.com/sparkle-project/Sparkle/blob/2.x/LICENSE). The Windows installer downloads [Python](https://www.python.org) from python.org. Product names belong to their owners, and Pilotlight isn't connected to them.

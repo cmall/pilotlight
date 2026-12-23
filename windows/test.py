@@ -51,6 +51,8 @@ assert 0 < time.time() - hello["bootTime"] < 86400 * 365
 assert len(samples) >= 8
 assert 0 < last["memApp"] < hello["memoryTotal"] and last["diskFree"] > 0
 assert any(s["cpuUser"] + s["cpuSystem"] > 0 for s in samples) and all(s["cpuUser"] + s["cpuSystem"] <= 1.001 for s in samples)
+names = {g["name"] for g in seen["processes"]["groups"]}
+assert "Host Process for Windows Services" in names, names
 assert any(s["netIn"] + s["netOut"] > 0 for s in samples)
 assert seen["processes"]["processCount"] > 20 and any(g["name"] == "Pilotlight" for g in seen["processes"]["groups"])
 assert seen["link"]["kind"] in ("ethernet", "wifi") and seen["link"]["address"]

@@ -412,6 +412,7 @@ class UnixHTTP(http.client.HTTPConnection):
 
 
 class Docker:
+    DENIED = "Docker is running, but the pilotlight user isn't in the docker group."
     SOCKETS = ("/var/run/docker.sock", "/run/podman/podman.sock")
 
     def __init__(self):
@@ -445,7 +446,7 @@ class Docker:
             version = self.get(path, "/version")
             listing = self.get(path, "/containers/json?all=1")
         except PermissionError:
-            return {"t": now, "engine": "Docker", "problem": "Docker is running, but Pilotlight isn't allowed to ask it. Run the installer again.", "containers": []}
+            return {"t": now, "engine": "Docker", "problem": self.DENIED, "containers": []}
         except (OSError, ValueError, http.client.HTTPException) as error:
             return {"t": now, "problem": "Docker isn't answering: %s" % error, "containers": []}
         containers, seen = [], {}
@@ -613,15 +614,16 @@ class Internet:
 
     def measure(self, transfer, workers=6, warmup=2.0, length=8.0):
         """Bits per second across several connections, ignoring the slow start."""
-        counts, stop = [0] * workers, threading.Event()
+        counts, stop, problems = [0] * workers, threading.Event(), []
 
         def work(index):
             connection = http.client.HTTPSConnection(self.HOST, timeout=10)
             try:
                 while not stop.is_set():
                     transfer(connection, counts, index, stop)
-            except (OSError, http.client.HTTPException):
-                pass
+            except (OSError, http.client.HTTPException) as error:
+                if not stop.is_set():
+                    problems.append(error)
             finally:
                 connection.close()
 
@@ -635,6 +637,8 @@ class Internet:
         stop.set()
         for thread in threads:
             thread.join(12)
+        if not moved:
+            print("Speed test failed: %r" % (problems[:1] or "nothing arrived"), file=sys.stderr, flush=True)
         return moved * 8 / elapsed
 
     @staticmethod

@@ -41,13 +41,21 @@ Step 'Notices a restart' {
     Start-ScheduledTask Pilotlight; Start-Sleep 25
     python windows\test.py | Select-String '^events'
 }
+Step 'Notices a crash' {
+    Stop-ScheduledTask Pilotlight; Start-Sleep 2
+    $file = "$state\state.json"; $was = Get-Content $file -Raw | ConvertFrom-Json
+    $was.bootID = '1'; [IO.File]::WriteAllText($file, ($was | ConvertTo-Json -Depth 5))
+    Write-EventLog -LogName System -Source EventLog -EventId 6008 -EntryType Error -Message 'Test'
+    Start-ScheduledTask Pilotlight; Start-Sleep 25
+    python windows\test.py localhost --event unexpectedRestart | Select-String '^events'
+}
 Step 'Speed test' {
     Stop-ScheduledTask Pilotlight; Start-Sleep 2
     $env:PILOTLIGHT_CONFIG = "$env:ProgramData\Pilotlight\config.json"; $env:STATE_DIRECTORY = "$env:TEMP\pl-state"
     $exe = (Get-ChildItem "$env:ProgramFiles\Pilotlight\python-*\python.exe").FullName
     $p = Start-Process $exe -ArgumentList '-I', "`"$env:ProgramFiles\Pilotlight\pilotlight-windows.py`"", '--console', '--test-speed' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
     Start-Sleep 45
-    python windows\test.py localhost --speed | Select-String '^internet|^A wrong'
+    python windows\test.py localhost --speed | Select-String '^internet|^A wrong|^docker'
     $code = $LASTEXITCODE
     Stop-Process $p -Force; Get-Content out.txt, err.txt
     $global:LASTEXITCODE = $code

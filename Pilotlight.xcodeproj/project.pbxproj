@@ -128,6 +128,7 @@
 		A0A776F727F6A5F4BAC7BCFF /* DevicePictureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D78834B8B59566C3D9859EA6 /* DevicePictureView.swift */; };
 		A1D1D5C8E5493EAACB973F5F /* MetricCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C905DDABA18BAD58F922DD6A /* MetricCharts.swift */; };
 		A240DF0DE704971F1B9FF3C7 /* MacPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E35652F27E20D32DFD5171 /* MacPictures.swift */; };
+		A257C1B7802F31F3BBE5E1A3 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0FC893F74F8A855C7E8DDC0B /* Sparkle-LICENSE.txt */; };
 		A413E4C6A9B8379AF06D6C64 /* MachineSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EC4F95930F4E06CE47C502A /* MachineSections.swift */; };
 		A43CC782A4E382DDECBEB469 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB2C0BD17E46DAF7D18BBC36 /* Palette.swift */; };
 		A455335E0229A0793130581E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C92897807E595814C1BE12 /* Keychain.swift */; };
@@ -178,6 +179,7 @@
 		DD13D3474E51A9CE4884139B /* Arrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FCD08B514DA6D1114F2085 /* Arrangement.swift */; };
 		DE615690712838A24E3BD216 /* SampleFleet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 231E4534950DA950C3C2A741 /* SampleFleet.swift */; };
 		DF77B0ACE2EAB0861AD32DD5 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B074433BCC558AF6D2AC8CD6 /* WidgetViews.swift */; };
+		E152615663122215C2405FDA /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0FC893F74F8A855C7E8DDC0B /* Sparkle-LICENSE.txt */; };
 		E2C5A4C06DAA13B318D90AA7 /* PairingLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE36FDE3FC26A62006B83F0B /* PairingLink.swift */; };
 		E2FB42EE8D3104990C1B9D9E /* AlertsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19196C066AF019284562D78A /* AlertsView.swift */; };
 		E6ADED9315EEC6BA6AEC9543 /* FramedConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BD1640388A2DC7FEA3F4C6 /* FramedConnection.swift */; };
@@ -257,6 +259,7 @@
 /* Begin PBXFileReference section */
 		02015704BD6FCD12BA2F1C1A /* ServerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerCard.swift; sourceTree = "<group>"; };
 		045C1B8FD02CF09DE0D6036C /* PilotlightTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PilotlightTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FC893F74F8A855C7E8DDC0B /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
 		157A1DF2E2D55B06191BA649 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		16949C35A07B530334702543 /* SampleHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleHistory.swift; sourceTree = "<group>"; };
 		19196C066AF019284562D78A /* AlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsView.swift; sourceTree = "<group>"; };
@@ -364,6 +367,7 @@
 			children = (
 				C4FA450FBAA6E74EF9DAA12D /* Assets.xcassets */,
 				334D80F2665361EEC07C2297 /* PrivacyInfo.xcprivacy */,
+				0FC893F74F8A855C7E8DDC0B /* Sparkle-LICENSE.txt */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -790,6 +794,7 @@
 			files = (
 				84BF7D9DD596EF7551B9F7FF /* Assets.xcassets in Resources */,
 				34A9DD4A7FB1265E26869521 /* PrivacyInfo.xcprivacy in Resources */,
+				A257C1B7802F31F3BBE5E1A3 /* Sparkle-LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -808,6 +813,7 @@
 			files = (
 				11B0A5039FAAC1B57CAC6522 /* Assets.xcassets in Resources */,
 				885866B4428342510A7237A7 /* PrivacyInfo.xcprivacy in Resources */,
+				E152615663122215C2405FDA /* Sparkle-LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
