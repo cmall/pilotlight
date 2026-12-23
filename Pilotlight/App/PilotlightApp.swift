@@ -98,6 +98,12 @@ enum DebugSnapshot {
                         .write(to: folder.appending(path: "\(dark ? "dark" : "light")-\(name).png"))
                 }
             }
+            // The sidebar's glass hides it in the pictures above.
+            func table(in view: NSView) -> NSTableView? { view as? NSTableView ?? view.subviews.lazy.compactMap(table).first }
+            if let list = window.contentView.flatMap(table), let rep = list.bitmapImageRepForCachingDisplay(in: list.bounds) {
+                list.cacheDisplay(in: list.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "sidebar.png"))
+            }
             NSApp.terminate(nil)
         }
     }

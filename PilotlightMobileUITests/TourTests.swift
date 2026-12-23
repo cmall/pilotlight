@@ -86,6 +86,60 @@ final class TourTests: XCTestCase {
         }
     }
 
+    /// Folds a group away and drags machines and groups around. Needs three or more Linux machines and a Mac.
+    @MainActor func testDragging() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let app = XCUIApplication()
+        app.launchArguments = ["-pair", link]
+        app.launch()
+        let allow = springboard.alerts.buttons["Allow"]
+        while allow.waitForExistence(timeout: 5) { allow.tap() }
+        sleep(8)
+        app.buttons["Sort and Group"].firstMatch.tap()
+        app.buttons["Type of Machine"].firstMatch.tap()
+        sleep(1)
+        func title(_ name: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND value IN {'Collapsed', 'Expanded'}", name)).firstMatch
+        }
+        func isAbove(_ a: XCUIElement, _ b: XCUIElement) -> Bool { a.frame.minY < b.frame.minY }
+        func drag(_ a: XCUIElement, to b: XCUIElement) {
+            a.press(forDuration: 0.7, thenDragTo: b, withVelocity: 300, thenHoldForDuration: 1)
+            sleep(2)
+        }
+        let kinds = ["Mac Desktops", "Mac Laptops", "Linux"].map(title).filter(\.exists)
+        for kind in kinds where kind.value as? String == "Expanded" { kind.tap(); sleep(1) }
+        shot("d-1-collapsed")
+        for kind in kinds { XCTAssertEqual(kind.value as? String, "Collapsed") }
+
+        let linux = title("Linux"), first = kinds.min { $0.frame.minY < $1.frame.minY }!
+        if first.label != linux.label {
+            drag(linux, to: first)
+            shot("d-2-group-moved")
+            XCTAssertTrue(isAbove(linux, title("Mac Desktops")))
+        }
+        linux.tap()
+        sleep(1)
+        shot("d-3-expanded")
+        let cards = app.buttons.matching(NSPredicate(format: "label CONTAINS 'CPU' AND label CONTAINS ' GB'"))
+        func name(_ i: Int) -> String { cards.element(boundBy: i).label.components(separatedBy: ",")[0] }
+        let (top, second) = (name(0), name(1))
+        let upper = CGVector(dx: 0.5, dy: 0.15)
+        cards.element(boundBy: 1).coordinate(withNormalizedOffset: upper)
+            .press(forDuration: 0.6, thenDragTo: cards.element(boundBy: 0).coordinate(withNormalizedOffset: upper), withVelocity: 300, thenHoldForDuration: 1)
+        sleep(2)
+        shot("d-4-machine-dragged")
+        XCTAssertEqual(name(0), second)
+        // And back, with the menu.
+        cards.element(boundBy: 0).press(forDuration: 1.5)
+        shot("d-4-menu")
+        app.buttons["Move Down"].firstMatch.tap()
+        sleep(2)
+        XCTAssertEqual(name(0), top)
+        cards.element(boundBy: 0).tap()
+        sleep(2)
+        shot("d-5-opened")
+    }
+
     /// First launch: a pairing link (as from the Camera app) asks before connecting. Needs a fresh install.
     @MainActor func testPairingFromLink() throws {
         let app = XCUIApplication()

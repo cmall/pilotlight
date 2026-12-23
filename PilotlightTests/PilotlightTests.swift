@@ -576,6 +576,78 @@ final class ArrangementTests: XCTestCase {
         XCTAssertEqual(m.arrangement.groupNames, ["Home"], "an empty group is gone")
     }
 
+    @MainActor func testDraggingMachinesAndGroups() {
+        let m = monitor()
+        m.setGroup("Away", for: m.servers["pi"]!)
+        m.setGroup("Home", for: m.servers["studio"]!)
+        func sections() -> [ServerSection] { m.sections(sort: .manual, grouping: .custom) }
+        func names() -> [[String]] { sections().map { $0.servers.map(\.id) } }
+        XCTAssertEqual(names(), [["pi"], ["studio"], ["basement", "laptop"]])
+
+        // Onto a machine in another group: joins it, in that place.
+        XCTAssertTrue(m.move(m.servers["laptop"]!, onto: m.servers["studio"], in: sections()[1], of: sections(), grouping: .custom))
+        XCTAssertEqual(names(), [["pi"], ["laptop", "studio"], ["basement"]])
+        // Within a group, down then up.
+        XCTAssertTrue(m.move(m.servers["laptop"]!, onto: m.servers["studio"], in: sections()[1], of: sections(), grouping: .custom))
+        XCTAssertEqual(names()[1], ["studio", "laptop"])
+        XCTAssertTrue(m.move(m.servers["laptop"]!, onto: m.servers["studio"], in: sections()[1], of: sections(), grouping: .custom))
+        XCTAssertEqual(names()[1], ["laptop", "studio"])
+        // Onto the leftovers: leaves its group.
+        XCTAssertTrue(m.move(m.servers["studio"]!, onto: nil, in: sections()[2], of: sections(), grouping: .custom))
+        XCTAssertNil(m.arrangement.groups["studio"])
+        XCTAssertFalse(m.move(m.servers["pi"]!, onto: nil, in: sections()[0], of: sections(), grouping: .custom), "already there")
+
+        XCTAssertTrue(m.moveGroup("Home", onto: "Away", among: sections()))
+        XCTAssertEqual(sections().map(\.title), ["Home", "Away", "Not in a Group"])
+        XCTAssertEqual(m.arrangement.groupNames, ["Home", "Away"])
+        XCTAssertFalse(m.moveGroup("Home", onto: "Not in a Group", among: sections()), "the leftovers stay last")
+
+        // A machine can't change what type it is.
+        let kinds = m.sections(sort: .manual, grouping: .kind)
+        XCTAssertFalse(m.move(m.servers["pi"]!, onto: m.servers["studio"], in: kinds[0], of: kinds, grouping: .kind))
+        XCTAssertTrue(m.moveGroup("Linux", onto: "Mac Desktops", among: kinds))
+        XCTAssertEqual(m.sections(sort: .manual, grouping: .kind).map(\.title), ["Linux", "Mac Desktops", "Mac Laptops"])
+        XCTAssertEqual(sections().map(\.title), ["Home", "Away", "Not in a Group"], "each way of grouping keeps its order")
+    }
+
+    @MainActor func testCollapsedGroups() {
+        var c = CollapsedGroups()
+        c.set("Home", .custom, true)
+        c.set("Linux", .kind, true)
+        let saved = CollapsedGroups(rawValue: c.rawValue)!
+        XCTAssertEqual(saved, c)
+        XCTAssertTrue(saved.contains("Home", .custom))
+        XCTAssertFalse(saved.contains("Home", .kind))
+        XCTAssertFalse(saved.contains(nil, .none))
+        c.set("Home", .custom, false)
+        c.set("Linux", .kind, false)
+        XCTAssertEqual(CollapsedGroups(rawValue: c.rawValue), CollapsedGroups())
+    }
+
+    @MainActor func testGroupSummary() {
+        let m = monitor()
+        let all = m.sorted(by: .name)
+        for server in all { server.isOnline = true }
+        XCTAssertEqual(GroupSummary(all).headline, "All 4 up")
+        XCTAssertNil(GroupSummary(all).cpu, "nothing measured yet")
+        func sample(_ cpu: Double, _ memory: UInt64) -> Sample {
+            Sample(t: Date(), cpuUser: cpu, cpuSystem: 0, memApp: memory, memWired: 0, memCompressed: 0, swapUsed: 0, pressure: 1,
+                   netIn: 10, netOut: 5, load1: 0, diskFree: 0, thermal: 0)
+        }
+        m.servers["pi"]?.latest = sample(0.2, 20)
+        m.servers["studio"]?.latest = sample(0.6, 60)
+        let summary = GroupSummary(all)
+        XCTAssertEqual(summary.cpu ?? 0, 0.4, accuracy: 0.001)
+        XCTAssertEqual(summary.memory ?? 0, 0.4, accuracy: 0.001)
+        XCTAssertEqual(summary.network, 30)
+        m.servers["laptop"]?.isOnline = false
+        XCTAssertEqual(GroupSummary(all).headline, "3 of 4 up")
+        m.servers["studio"]?.isOnline = false
+        m.servers["studio"]?.alertedDown = true
+        XCTAssertEqual(GroupSummary(all).headline, "studio is down")
+        XCTAssertEqual(GroupSummary(all).short, "1 down")
+    }
+
     @MainActor func testRenaming() throws {
         let m = monitor()
         let pi = m.servers["pi"]!

@@ -199,6 +199,19 @@ final class MonitorService {
 
     func setOrder(_ ids: [String]) { edit { $0.order = ids } }
 
+    /// The given groups in this order; any others keep theirs, after them.
+    func setGroupOrder(_ titles: [String]) {
+        edit { $0.groupOrder = titles + ($0.groupOrder ?? []).filter { !titles.contains($0) } }
+    }
+
+    /// Both at once, so other Macs see one change. `group` is nil to leave it where it is.
+    func place(_ server: Server, inGroup group: String??, order: [String]?) {
+        edit {
+            if let group { $0.groups[server.id] = group }
+            if let order { $0.order = order }
+        }
+    }
+
     /// An empty name goes back to the machine's own.
     func rename(_ server: Server, to text: String) {
         let name = Arrangement.cleanName(text).flatMap { $0 == server.ownName ? nil : $0 }

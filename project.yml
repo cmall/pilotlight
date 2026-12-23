@@ -10,7 +10,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.6"
-    CURRENT_PROJECT_VERSION: "9"
+    CURRENT_PROJECT_VERSION: "10"
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
@@ -126,6 +126,7 @@ targets:
       - path: Pilotlight/Views/ServerCard.swift
       - path: Pilotlight/Views/Theme.swift
       - path: Pilotlight/Views/ArrangeViews.swift
+      - path: Pilotlight/Views/MachineSections.swift
       - path: Pilotlight/Views/ArtworkView.swift
       - path: Pilotlight/Views/DevicePictureView.swift
       - path: Pilotlight/Views/ServerDetailView.swift

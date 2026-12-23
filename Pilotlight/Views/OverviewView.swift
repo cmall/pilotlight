@@ -3,8 +3,6 @@ import SwiftUI
 struct OverviewView: View {
     @Environment(AppModel.self) private var model
     @Binding var selection: SidebarItem?
-    @AppStorage("serverSort") private var sort: ServerSort = .name
-    @AppStorage("serverGrouping") private var grouping: ServerGrouping = .none
     @State private var prompt: MachinePrompt?
 
     var body: some View {
@@ -21,26 +19,7 @@ struct OverviewView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(RoundedRectangle(cornerRadius: 8).fill(.orange.opacity(0.12)))
                         }
-                        LiveView { now in
-                            VStack(alignment: .leading, spacing: 24) {
-                                ForEach(model.monitor.sections(sort: sort, grouping: grouping)) { section in
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        SectionTitle(section: section)
-                                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 16)], spacing: 16) {
-                                            ForEach(section.servers) { server in
-                                                Button {
-                                                    selection = .server(server.id)
-                                                } label: {
-                                                    ServerCard(server: server, now: now)
-                                                }
-                                                .buttonStyle(.plain)
-                                                .contextMenu { MachineMenu(server: server, prompt: $prompt) }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        MachineSections(prompt: $prompt, minimumWidth: 330) { selection = .server($0.id) }
                     }
                     .padding(20)
                 }

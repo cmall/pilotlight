@@ -4,6 +4,8 @@ struct ServerSection: Identifiable {
     /// nil when there's only one, unnamed section.
     let title: String?
     var servers: [Server]
+    /// Can be put in another place among the groups.
+    var isMovable = false
     var id: String { title ?? "" }
 }
 
@@ -17,13 +19,42 @@ extension MonitorService {
             if let i = sections.firstIndex(where: { $0.section.title == title }) {
                 sections[i].section.servers.append(server)
             } else {
-                sections.append((rank, ServerSection(title: title, servers: [server])))
+                // Problems stay on top, and the leftovers at the bottom.
+                let isMovable = grouping == .custom ? rank == 0 : grouping == .kind && title != "Other"
+                sections.append((rank, ServerSection(title: title, servers: [server], isMovable: isMovable)))
             }
         }
+        let position = arrangement.positions(arrangement.groupOrder ?? [])
+        func place(_ entry: (rank: Int, section: ServerSection)) -> (Int, Int, Int) {
+            guard entry.section.isMovable else { return (grouping == .status ? 0 : 1, 0, entry.rank) }
+            return (0, position[entry.section.title ?? ""] ?? .max, entry.rank)
+        }
         return sections.sorted {
-            $0.rank != $1.rank ? $0.rank < $1.rank
+            let (a, b) = (place($0), place($1))
+            return a != b ? a < b
                 : ($0.section.title ?? "").localizedStandardCompare($1.section.title ?? "") == .orderedAscending
         }.map(\.section)
+    }
+
+    /// Puts a machine where `target` is, joining its group if that's one of the user's own.
+    /// With no target, it only joins the group.
+    func move(_ server: Server, onto target: Server?, in section: ServerSection, of sections: [ServerSection],
+              grouping: ServerGrouping) -> Bool {
+        guard target !== server else { return false }
+        let isElsewhere = !section.servers.contains { $0 === server }
+        if isElsewhere, grouping != .custom { return false }
+        guard target != nil || isElsewhere else { return false }
+        let order = target.map { sections.flatMap(\.servers).map(\.id).moving(server.id, onto: $0.id) }
+        place(server, inGroup: isElsewhere ? .some(section.isMovable ? section.title : nil) : nil, order: order)
+        return true
+    }
+
+    @discardableResult
+    func moveGroup(_ title: String, onto target: String, among sections: [ServerSection]) -> Bool {
+        let titles = sections.filter(\.isMovable).compactMap(\.title)
+        guard title != target, titles.contains(title), titles.contains(target) else { return false }
+        setGroupOrder(titles.moving(title, onto: target))
+        return true
     }
 
     func sorted(by sort: ServerSort) -> [Server] {
@@ -35,7 +66,7 @@ extension MonitorService {
         case .memory: return Self.stable(byName) { $0.isOnline ? -($0.memoryFraction ?? 0) : 1 }
         case .uptime: return Self.stable(byName) { $0.isOnline ? $0.info?.bootTime.timeIntervalSince1970 ?? .infinity : .infinity }
         case .manual:
-            let position = Dictionary(arrangement.order.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+            let position = arrangement.positions(arrangement.order)
             return Self.stable(byName) { Double(position[$0.id] ?? .max) }
         }
     }
@@ -112,10 +143,26 @@ struct MachinePrompt {
 /// What you can do with a machine, wherever it's shown.
 struct MachineMenu: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("serverSort") private var sort: ServerSort = .name
+    @AppStorage("serverGrouping") private var grouping: ServerGrouping = .none
     let server: Server
+    /// Where it's shown, and everything shown with it. Left out where there's no list to move it in.
+    var section = ServerSection(title: nil, servers: [])
+    var sections: [ServerSection] = []
     @Binding var prompt: MachinePrompt?
 
+    private func move(by step: Int, from i: Int) {
+        guard section.servers.indices.contains(i + step),
+              model.monitor.move(server, onto: section.servers[i + step], in: section, of: sections, grouping: grouping) else { return }
+        sort = .manual
+    }
+
     var body: some View {
+        if section.servers.count > 1, let i = section.servers.firstIndex(where: { $0 === server }) {
+            Button("Move Up", systemImage: "arrow.up") { move(by: -1, from: i) }.disabled(i == 0)
+            Button("Move Down", systemImage: "arrow.down") { move(by: 1, from: i) }.disabled(i == section.servers.count - 1)
+            Divider()
+        }
         let current = model.monitor.arrangement.groups[server.id]
         Button("Rename…", systemImage: "pencil") { prompt = MachinePrompt(kind: .rename, server: server) }
         Menu("Group", systemImage: "folder") {
@@ -199,9 +246,23 @@ struct ArrangeSheet: View {
                         model.monitor.setOrder(ids)
                         sort = .manual
                     }
+                } header: {
+                    Text("Machines")
                 } footer: {
                     Text("Click a name to change it, or drag to set your own order. Changes made on a Mac reach your other Macs and your phone; changes made on a phone stay on that phone.")
                         .font(.caption).foregroundStyle(.secondary)
+                }
+                let groups = model.monitor.arrangement.groupNames
+                if groups.count > 1 {
+                    Section("Groups") {
+                        ForEach(groups, id: \.self) { Text($0) }
+                            .onMove { offsets, target in
+                                var names = groups
+                                names.move(fromOffsets: offsets, toOffset: target)
+                                model.monitor.setGroupOrder(names)
+                                grouping = .custom
+                            }
+                    }
                 }
             }
             #if os(iOS)
@@ -231,18 +292,25 @@ struct ArrangeSheet: View {
     }
 }
 
-struct SectionTitle: View {
-    let section: ServerSection
+extension [String] {
+    /// Takes the other one's place: after it when coming from above, before it when from below.
+    func moving(_ item: String, onto target: String) -> [String] {
+        guard let from = firstIndex(of: item), let to = firstIndex(of: target) else { return self }
+        var list = self
+        list.remove(at: from)
+        list.insert(item, at: to)
+        return list
+    }
+}
 
-    var body: some View {
-        if let title = section.title {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text(title).font(.title3.weight(.semibold))
-                Text("\(section.servers.count)").font(.callout).foregroundStyle(.secondary).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-        }
+extension CollapsedGroups {
+    func contains(_ section: ServerSection, _ grouping: ServerGrouping) -> Bool { contains(section.title, grouping) }
+
+    mutating func toggle(_ section: ServerSection, _ grouping: ServerGrouping) {
+        set(section.title, grouping, !contains(section, grouping))
+    }
+
+    mutating func set(_ sections: [ServerSection], _ grouping: ServerGrouping, _ collapsed: Bool) {
+        for section in sections { set(section.title, grouping, collapsed) }
     }
 }

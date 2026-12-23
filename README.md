@@ -30,6 +30,7 @@ The Mac app takes either role or both:
 If monitoring is on for your servers too, they watch each other. When one crashes, the others alert you.
 
 ## Features
+- **Sort, group and rename machines.** Drag cards or groups into any order, and collapse a group into a one-line summary.
 - Dashboard with an overview grid, a per-server view with CPU, memory and network charts (15m/1h/6h/24h), and stat tiles.
 - Menu bar item with an at-a-glance status for every server. It can run without a Dock icon.
 - **Restart detection.** Each Mac records whether it saw an orderly shutdown (NSWorkspace's will-power-off notification). When it comes back under a new boot time, it classifies the restart as *normal*, *unexpected* (panic, power loss or watchdog reset) or *unknown*, and attaches the hardware shutdown cause that Apple silicon reports (`kern.shutdownreason`).

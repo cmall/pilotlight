@@ -44,8 +44,6 @@ struct RootView: View {
 
 struct ServersTab: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("serverSort") private var sort: ServerSort = .name
-    @AppStorage("serverGrouping") private var grouping: ServerGrouping = .none
     @State private var prompt: MachinePrompt?
 
     var body: some View {
@@ -78,22 +76,7 @@ struct ServersTab: View {
         ScrollView {
             VStack(spacing: 16) {
                 FleetSummary(unreachable: nothingReachable)
-                LiveView { now in
-                    VStack(spacing: 26) {
-                        ForEach(model.monitor.sections(sort: sort, grouping: grouping)) { section in
-                            VStack(spacing: 12) {
-                                SectionTitle(section: section)
-                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16)], spacing: 16) {
-                                    ForEach(section.servers) { server in
-                                        NavigationLink(value: server.id) { ServerCard(server: server, now: now) }
-                                            .buttonStyle(PressableStyle())
-                                            .contextMenu { MachineMenu(server: server, prompt: $prompt) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                MachineSections(prompt: $prompt, minimumWidth: 320) { model.serverPath.append($0.id) }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -153,14 +136,6 @@ struct AlertsTab: View {
         .toolbar {
             Button("Clear", systemImage: "trash") { model.clearAlerts() }.disabled(model.alertLog.isEmpty)
         }
-    }
-}
-
-private struct PressableStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.975 : 1)
-            .animation(.spring(duration: 0.25), value: configuration.isPressed)
     }
 }
 

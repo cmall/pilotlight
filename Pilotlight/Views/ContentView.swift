@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var clock = Date()
     @AppStorage("serverSort") private var sort: ServerSort = .name
     @AppStorage("serverGrouping") private var grouping: ServerGrouping = .none
+    @AppStorage("collapsedGroups") private var collapsed = CollapsedGroups()
 
     var body: some View {
         NavigationSplitView {
@@ -83,11 +84,15 @@ struct ContentView: View {
             let _ = clock
             let sections = model.monitor.sections(sort: sort, grouping: grouping)
             ForEach(sections) { section in
-                Section(section.title ?? "Servers") {
-                    ForEach(section.servers) { server in
-                        ServerRow(server: server)
-                            .tag(SidebarItem.server(server.id))
-                            .contextMenu { serverMenu(server) }
+                if section.title == nil {
+                    Section("Servers") { rows(section, of: sections) }
+                } else {
+                    let isCollapsed = collapsed.contains(section, grouping)
+                    Section(isExpanded: Binding(get: { !isCollapsed }, set: { collapsed.set(section.title, grouping, !$0) })) {
+                        rows(section, of: sections)
+                    } header: {
+                        SidebarGroupTitle(section: section, isCollapsed: isCollapsed)
+                            .contextMenu { GroupMenu(section: section, sections: sections) }
                     }
                 }
             }
@@ -134,6 +139,21 @@ struct ContentView: View {
         }
     }
 
+    private func rows(_ section: ServerSection, of sections: [ServerSection]) -> some View {
+        ForEach(section.servers) { server in
+            ServerRow(server: server)
+                .tag(SidebarItem.server(server.id))
+                .contextMenu { serverMenu(server, section, sections) }
+        }
+        .onMove { offsets, target in
+            var ids = section.servers.map(\.id)
+            ids.move(fromOffsets: offsets, toOffset: target)
+            // The other groups keep the order they're shown in.
+            model.monitor.setOrder(sections.flatMap { $0.id == section.id ? ids : $0.servers.map(\.id) })
+            sort = .manual
+        }
+    }
+
     @ViewBuilder
     private var detail: some View {
         switch selection {
@@ -156,11 +176,11 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func serverMenu(_ server: Server) -> some View {
+    private func serverMenu(_ server: Server, _ section: ServerSection, _ sections: [ServerSection]) -> some View {
         Button(server.muted ? "Unmute Alerts" : "Mute Alerts") {
             model.monitor.setMuted(server, !server.muted)
         }
-        MachineMenu(server: server, prompt: $prompt)
+        MachineMenu(server: server, section: section, sections: sections, prompt: $prompt)
         if !server.isOnline {
             Divider()
             Button("Remove “\(server.name)”", role: .destructive) {
@@ -168,6 +188,24 @@ struct ContentView: View {
                 model.monitor.forget(server)
             }
         }
+    }
+}
+
+/// Says how its machines are doing while they're folded away.
+private struct SidebarGroupTitle: View {
+    let section: ServerSection
+    let isCollapsed: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(section.title ?? "").lineLimit(1)
+            if isCollapsed {
+                let summary = GroupSummary(section.servers)
+                Circle().fill(summary.color).frame(width: 6, height: 6)
+                Text(summary.short).fontWeight(.regular).monospacedDigit().lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

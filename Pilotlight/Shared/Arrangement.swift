@@ -10,9 +10,19 @@ nonisolated struct Arrangement: Codable, Sendable, Equatable {
     var names: [String: String]?
     /// Server IDs; ones not listed come last.
     var order: [String] = []
+    /// Group titles; ones not listed come after them (1.6+, so optional).
+    var groupOrder: [String]?
 
     var groupNames: [String] {
-        Set(groups.values).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let position = positions(groupOrder ?? [])
+        return Set(groups.values).sorted {
+            let (a, b) = (position[$0] ?? .max, position[$1] ?? .max)
+            return a != b ? a < b : $0.localizedStandardCompare($1) == .orderedAscending
+        }
+    }
+
+    func positions(_ list: [String]) -> [String: Int] {
+        Dictionary(list.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     static func cleanName(_ text: String) -> String? {
@@ -48,5 +58,27 @@ nonisolated enum ServerGrouping: String, CaseIterable, Identifiable {
         case .kind: "Type of Machine"
         case .status: "Status"
         }
+    }
+}
+
+/// Groups folded away on this device. Kept as text so it fits in the settings.
+nonisolated struct CollapsedGroups: RawRepresentable, Equatable {
+    private var keys: Set<String> = []
+
+    init() {}
+    init?(rawValue: String) { keys = Set(rawValue.split(separator: "\n").map(String.init)) }
+    var rawValue: String { keys.sorted().joined(separator: "\n") }
+
+    func contains(_ title: String?, _ grouping: ServerGrouping) -> Bool {
+        title.map { keys.contains(Self.key($0, grouping)) } ?? false
+    }
+
+    mutating func set(_ title: String?, _ grouping: ServerGrouping, _ collapsed: Bool) {
+        guard let title else { return }
+        if collapsed { keys.insert(Self.key(title, grouping)) } else { keys.remove(Self.key(title, grouping)) }
+    }
+
+    private static func key(_ title: String, _ grouping: ServerGrouping) -> String {
+        "\(grouping.rawValue):\(title.replacingOccurrences(of: "\n", with: " "))"
     }
 }
