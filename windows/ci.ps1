@@ -16,9 +16,13 @@ function Step($title, [scriptblock]$work) {
     if ($LASTEXITCODE) { $script:failures++; Say error $title $out } else { Say notice $title $out }
 }
 
-function Installer { powershell -ExecutionPolicy Bypass -File windows\install.ps1 @args }
+# Together, as in the download.
+New-Item package -ItemType Directory -Force | Out-Null
+Copy-Item windows\install.ps1, windows\pilotlight-windows.py, linux\pilotlight-agent.py package
+function Installer { powershell -NonInteractive -ExecutionPolicy Bypass -File package\install.ps1 @args }
 
 Step 'Install' { Installer }
+if ($failures) { exit 1 }
 Step 'What it reports' { python windows\test.py }
 Step 'Accounts' {
     $p = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -like '*pilotlight-windows*'

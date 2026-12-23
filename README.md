@@ -1,6 +1,6 @@
 # Pilotlight
 
-Watches the Macs and Linux machines on your network: CPU, memory, network, containers, media apps and internet speed, with an alert when one goes down. There's a Mac app, an iPhone and iPad app with widgets, and a small agent for Linux.
+Watches the Macs, Windows PCs and Linux machines on your network: CPU, memory, network, containers, media apps and internet speed, with an alert when one goes down. There's a Mac app, an iPhone and iPad app with widgets, and small agents for Windows and Linux.
 
 ## Install
 
@@ -11,6 +11,14 @@ curl -fL https://github.com/cmall/pilotlight/raw/releases/Pilotlight.zip -o /tmp
 ```
 
 From 1.5 on, Macs update themselves.
+
+**Windows** (10 or later, 64-bit). Installs the agent, or updates it. Open Terminal or PowerShell as administrator (right-click Start) and paste:
+
+```powershell
+$p="$env:TEMP\pilotlight"; iwr https://github.com/cmall/pilotlight/raw/releases/pilotlight-windows.zip -OutFile "$p.zip" -UseBasicParsing; Expand-Archive "$p.zip" $p -Force; powershell -ExecutionPolicy Bypass -File "$p\install.ps1"
+```
+
+To remove it, run the last part again with `-Uninstall` at the end.
 
 **Linux** (systemd, Python 3.8 or later). Installs the agent, or updates it:
 
@@ -69,6 +77,7 @@ Pilotlight/
   Monitor/    PeerLink (NWConnection), MonitorService (discovery, reconnects, alert logic), Alerter, Server
   Views/      SwiftUI: dashboard, charts (Canvas), settings, menu bar, onboarding
 linux/        Linux agent and installer
+windows/      Windows agent and installer
 PilotlightMobile/
   App/      iPhone/iPad app: tabs, pairing, settings, iCloud alert subscription
   Core/     Shared with the widgets: one-shot fetcher, stored snapshot, alert inbox, widget views
@@ -101,7 +110,7 @@ scripts/release-mac.sh "What changed, one line each"   # builds and notarizes
 scripts/publish.sh                                     # signs and pushes the builds, then the source and feed
 ```
 
-Updates are signed with an EdDSA key in the login keychain (Sparkle account `pilotlight`). Back it up with `generate_keys --account pilotlight -x <file>`. The Linux agent and the iPhone app don't update themselves.
+Updates are signed with an EdDSA key in the login keychain (Sparkle account `pilotlight`). Back it up with `generate_keys --account pilotlight -x <file>`. The Windows and Linux agents and the iPhone app don't update themselves.
 
 ## Media & internet (direct edition)
 
@@ -157,3 +166,8 @@ A viewer for what the Macs report. It connects straight to them with the same en
 3. Run the Debug Mac app with `-cloud-self-test`. It creates the `Alert` record type and indexes in Development. "Bad Container" means the container is still being created; retry in a few minutes.
 4. In the CloudKit Console, choose Deploy Schema Changes. For release, archive the Mac app and export it with method `developer-id` and `iCloudContainerEnvironment` Production, and build the phone app with `PL_CLOUD_ENV=Production`. Both must use the same environment.
 5. Every Mac that should send alerts must be signed in to the same iCloud account as the phone.
+
+## Windows (`windows/`)
+`pilotlight-windows.py` loads the Linux agent for the protocol, history and internet checks, and replaces what reads the machine with Windows calls. `install.ps1` downloads Python's embeddable package from python.org (pinned by checksum), sets up a scheduled task that runs at startup as LOCAL SERVICE, and opens port 52741 to private networks and Tailscale only. Restarts are explained from Windows's own event log.
+
+Every push that touches it is installed and tested on real Windows machines (`.github/workflows/windows.yml`).

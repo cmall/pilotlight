@@ -227,9 +227,9 @@ struct ServerDetailView: View {
         }
     }
 
-    /// Linux doesn't divide memory the way macOS does.
+    /// Only macOS divides memory this way.
     private var memorySeries: [ChartSeries] {
-        if server.info?.isLinux == true { return [ChartSeries(name: "In use", color: ChartPalette.memApp) { Double($0.memApp) }] }
+        if server.info?.isMac == false { return [ChartSeries(name: "In use", color: ChartPalette.memApp) { Double($0.memApp) }] }
         return [
             ChartSeries(name: "App", color: ChartPalette.memApp) { Double($0.memApp) },
             ChartSeries(name: "Wired", color: ChartPalette.memWired) { Double($0.memWired) },

@@ -56,6 +56,8 @@ zip="Pilotlight-$version.zip"
 ditto -c -k --keepParent "$app" "$repo/$zip"
 cp "$repo/$zip" "$repo/Pilotlight.zip" # A fixed name for first installs.
 COPYFILE_DISABLE=1 tar -czf "$repo/pilotlight-linux.tgz" -C linux install.sh pilotlight-agent.py
+rm -f "$repo/pilotlight-windows.zip"
+zip -qjX "$repo/pilotlight-windows.zip" windows/install.ps1 windows/pilotlight-windows.py linux/pilotlight-agent.py
 printf "%s\n" "$version" >"$repo/version"
 printf "%s\n" "$build" >"$repo/build"
 printf "%s\n" "$notes" >"$repo/notes"

@@ -576,6 +576,16 @@ final class ArrangementTests: XCTestCase {
         XCTAssertEqual(m.arrangement.groupNames, ["Home"], "an empty group is gone")
     }
 
+    @MainActor func testWindowsPCs() {
+        let m = monitor()
+        m.servers["studio"]?.info?.platform = "windows"
+        m.servers["studio"]?.info?.model = "Dell XPS 8960"
+        XCTAssertEqual(m.sections(sort: .name, grouping: .kind).map(\.title), ["Mac Desktops", "Mac Laptops", "Linux", "Windows PCs"])
+        XCTAssertEqual(m.servers["studio"]?.info?.symbol, "pc")
+        m.servers["studio"]?.info?.portable = true
+        XCTAssertEqual(m.servers["studio"]?.info?.symbol, "laptopcomputer")
+    }
+
     @MainActor func testDraggingMachinesAndGroups() {
         let m = monitor()
         m.setGroup("Away", for: m.servers["pi"]!)

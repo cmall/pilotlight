@@ -43,7 +43,7 @@ xmllint --noout appcast.xml
 
 # One commit with only the current files, replacing the last one.
 index=$(mktemp -u)
-for file in "$zip" Pilotlight.zip pilotlight-linux.tgz; do
+for file in "$zip" Pilotlight.zip pilotlight-linux.tgz pilotlight-windows.zip; do
   blob=$(git hash-object -w "$repo/$file")
   GIT_INDEX_FILE=$index git update-index --add --cacheinfo "100644,$blob,$file"
 done

@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 nonisolated extension HostInfo {
     var isLinux: Bool { platform == "linux" }
+    var isWindows: Bool { platform == "windows" }
+    var isMac: Bool { platform == nil }
 
     /// Laptops come and go, so being unreachable isn't a fault. Versions before
     /// 1.3 don't say, but their model does.
@@ -26,8 +28,9 @@ nonisolated extension HostInfo {
 
     /// For when there's no picture.
     var symbol: String {
-        if isLinux { return isPortable ? "laptopcomputer" : "server.rack" }
         if isPortable { return "laptopcomputer" }
+        if isLinux { return "server.rack" }
+        if isWindows { return "pc" }
         let kind = UTType(tag: model, tagClass: UTTagClass(rawValue: "com.apple.device-model-code"), conformingTo: nil)?.identifier ?? model.lowercased()
         if kind.contains("macstudio") { return "macstudio" }
         if kind.contains("imac") { return "desktopcomputer" }

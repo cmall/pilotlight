@@ -330,7 +330,7 @@ struct AddHostSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add Server").font(.headline)
-            Text("Macs on the same network appear automatically. Add one by address if it's on another subnet or reachable over a VPN such as Tailscale, or if it runs Linux.")
+            Text("Macs on the same network appear automatically. Add one by address if it's on another subnet or reachable over a VPN such as Tailscale, or if it runs Linux or Windows.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -32,7 +32,7 @@ final class DevicePictures {
     func image(id: String, info: HostInfo) -> Image? {
         if let image = images[Self.fileName(id)] { return image }
         #if os(macOS)
-        return info.isLinux ? nil : MacPictures.image(model: info.model).map(Image.init(nsImage:))
+        return info.isMac ? MacPictures.image(model: info.model).map(Image.init(nsImage:)) : nil
         #else
         return images[Self.fileName(info.model)]
         #endif

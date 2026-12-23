@@ -18,7 +18,7 @@ nonisolated struct HostInfo: Codable, Sendable, Equatable {
     var addresses: [String]? = nil
     /// Has a battery. Missing from versions before 1.3; use `isPortable`.
     var portable: Bool? = nil
-    /// "linux" for the Linux agent; missing on Macs.
+    /// "linux" or "windows" for those agents; missing on Macs.
     var platform: String? = nil
 }
 
