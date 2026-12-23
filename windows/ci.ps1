@@ -24,6 +24,11 @@ function Installer { powershell -NonInteractive -ExecutionPolicy Bypass -File pa
 Step 'Install' { Installer }
 if ($failures) { exit 1 }
 Step 'What it reports' { python windows\test.py }
+Step 'Case type' {
+    "Windows says $((Get-CimInstance Win32_SystemEnclosure).ChassisTypes)"
+    $exe = (Get-ChildItem "$env:ProgramFiles\Pilotlight\python-*\python.exe").FullName
+    & $exe -c "import runpy; m = runpy.run_path(r'$env:ProgramFiles\Pilotlight\pilotlight-windows.py', run_name='x'); print('Pilotlight says', m['case_number'](), m['form']())"
+}
 Step 'Accounts' {
     $p = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -like '*pilotlight-windows*'
     $owner = (Invoke-CimMethod -InputObject $p -MethodName GetOwner).User
@@ -58,6 +63,7 @@ Step 'Speed test' {
     python windows\test.py localhost --speed | Select-String '^internet|^A wrong|^docker'
     $code = $LASTEXITCODE
     Stop-Process $p -Force; Get-Content out.txt, err.txt
+    if (Select-String 'Speed test failed' err.txt | Where-Object Line -notlike '*429*') { $code = 1 }
     $global:LASTEXITCODE = $code
 }
 Step 'Comes back by itself' {

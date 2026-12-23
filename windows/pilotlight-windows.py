@@ -110,7 +110,7 @@ def model():
     return " ".join(parts) or "Windows PC"
 
 
-def form():
+def case_number():
     """The case type, from the tables the maker put in the firmware."""
     provider = 0x52534D42  # "RSMB"
     size = kernel32.GetSystemFirmwareTable(provider, 0, None, 0)
@@ -120,12 +120,16 @@ def form():
     while len(data) > 6:
         kind, length = data[0], data[1]
         if kind == 3:
-            return core.case_form(data[5] & 0x7F)
+            return data[5] & 0x7F
         end = data.find(b"\0\0", length)  # Its strings, up to an empty one.
         if end < 0 or length < 4:
             break
         data = data[end + 2:]
     return None
+
+
+def form():
+    return core.case_form(case_number())
 
 
 class MemoryStatus(ctypes.Structure):

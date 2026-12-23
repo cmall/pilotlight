@@ -10,7 +10,11 @@ Watches the Macs, Windows PCs and Linux machines on your network: CPU, memory, n
 curl -fL https://github.com/cmall/pilotlight/raw/releases/Pilotlight.zip -o /tmp/Pilotlight.zip && { pkill -x Pilotlight; sleep 2; rm -rf /Applications/Pilotlight.app; ditto -x -k /tmp/Pilotlight.zip /Applications; open /Applications/Pilotlight.app; }
 ```
 
-From 1.5 on, Macs update themselves.
+From 1.5 on, Macs update themselves. To update an older Mac, or a Linux machine, run this on it:
+
+```sh
+curl -fsSL https://github.com/cmall/pilotlight/raw/main/update.sh | bash
+```
 
 **Windows** (10 or later, 64-bit). Installs the agent, or updates it. Open Terminal or PowerShell as administrator (right-click Start) and paste:
 
@@ -76,6 +80,7 @@ Pilotlight/
   Agent/      SystemSampler (mach/sysctl), RestartTracker, AgentServer (NWListener+Bonjour), AgentService
   Monitor/    PeerLink (NWConnection), MonitorService (discovery, reconnects, alert logic), Alerter, Server
   Views/      SwiftUI: dashboard, charts (Canvas), settings, menu bar, onboarding
+update.sh     Updates a Mac or Linux machine, whatever version it has
 linux/        Linux agent and installer
 windows/      Windows agent and installer
 PilotlightMobile/
@@ -132,7 +137,8 @@ Pilotlight was called Pulsewatch; the wire protocol keeps the `_pulsewatch._tcp`
 ## Design notes
 
 - **Laptops don't raise "down" alerts.** A machine says when it's going to sleep (`.asleep`), and anything with a battery is *Away* rather than *Down*. Per server: Settings › Servers › When unreachable, on each Mac that alerts. Versions before 1.3 still alert, so update every Mac.
-- **Device pictures** come from macOS itself (`MacPictures.swift`, looked up by model) and are sent to phones over the encrypted link. None of Apple's artwork is in the app.
+- **Machine types** (`MachineKind`): Raspberry Pi models, other boards, mini PCs, NASes, servers, laptops and virtual machines, from the model name and the firmware's case type. Their pictures are drawn in code (`MachineDrawing`).
+- **Mac pictures** come from macOS itself (`MacPictures.swift`, looked up by model) and are sent to phones over the encrypted link. None of Apple's artwork is in the app.
 - **Tailscale** state, version, updates and sign-in expiry per machine (`tailscale status --json`, every minute). Optional on each Mac: Keep Tailscale running (reopens it and runs `tailscale up` after two "stopped" checks; at most every 5 minutes).
 - **Connection:** Wi-Fi or Ethernet, link speed, local and Tailscale IPs.
 - **Speed tests** run on every machine, not one per network. They postpone themselves while another known machine is testing, and are skipped on hotspots.

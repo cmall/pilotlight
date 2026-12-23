@@ -103,6 +103,29 @@ struct MachineDrawing: View {
                 box(78, y + 6, 3, 3, 1.5, Self.light)
             }
         }
+        if case .raspberryPi(let model) = kind {
+            berry(context, x: model == .standard ? 60 : 80, y: model == .standard ? 70 : 68)
+        }
+    }
+
+    /// A raspberry, the fruit: our own drawing, not Raspberry Pi's logo, which is a trademark.
+    private func berry(_ context: GraphicsContext, x: CGFloat, y: CGFloat) {
+        let s = size / 100
+        func dot(_ dx: CGFloat, _ dy: CGFloat, _ radius: CGFloat, _ color: Color) {
+            context.fill(Path(ellipseIn: CGRect(x: (x + dx - radius) * s, y: (y + dy - radius) * s, width: 2 * radius * s, height: 2 * radius * s)), with: .color(color))
+        }
+        let red = Color(red: 0.86, green: 0.16, blue: 0.33), deep = Color(red: 0.67, green: 0.08, blue: 0.25)
+        let rows: [(CGFloat, [CGFloat])] = [(-5, [-7.5, -2.5, 2.5, 7.5]), (0, [-9, -4.5, 0, 4.5, 9]), (5, [-6.6, -2.2, 2.2, 6.6]), (9.6, [-4, 0, 4]), (13, [0])]
+        for (dy, columns) in rows { for dx in columns { dot(dx, dy, 4.1, deep) } }
+        for (dy, columns) in rows { for dx in columns { dot(dx - 0.3, dy - 0.4, 2.7, red) } }
+        for (angle, length) in [(-150.0, 11.0), (-118, 10), (-62, 10), (-30, 11)] {
+            var leaf = Path()
+            leaf.move(to: .zero)
+            leaf.addQuadCurve(to: CGPoint(x: length * s, y: 0), control: CGPoint(x: length * 0.5 * s, y: -5 * s))
+            leaf.addQuadCurve(to: .zero, control: CGPoint(x: length * 0.5 * s, y: 5 * s))
+            let place = CGAffineTransform(translationX: x * s, y: (y - 6.5) * s).rotated(by: angle * .pi / 180)
+            context.fill(leaf.applying(place), with: .color(Color(red: 0.45, green: 0.78, blue: 0.3)))
+        }
     }
 
     private func pins(_ box: (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, Color) -> Void, x: CGFloat, y: CGFloat, count: Int) {
