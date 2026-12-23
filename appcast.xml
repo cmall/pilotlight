@@ -3,13 +3,13 @@
   <channel>
     <title>Pilotlight</title>
     <item>
-      <title>1.6</title>
-      <pubDate>Wed, 23 Dec 2026 17:08:31 -0000</pubDate>
-      <sparkle:version>10</sparkle:version>
-      <sparkle:shortVersionString>1.6</sparkle:shortVersionString>
+      <title>1.7</title>
+      <pubDate>Wed, 23 Dec 2026 18:21:48 -0000</pubDate>
+      <sparkle:version>11</sparkle:version>
+      <sparkle:shortVersionString>1.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Drag machines and groups into any order</li><li>Collapse a group into a one-line summary</li><li>Rename machines</li><li>Edit names, groups and order in one place</li><li>Cards line up, and Raspberry Pis say which model they are</li><li>Uses much less CPU when watching many machines</li></ul>]]></description>
-      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/releases/Pilotlight-1.6.zip" type="application/octet-stream" sparkle:edSignature="9KeiJJpMeNu6Gq6TtgbcikKIwbNXfDH/S7B/qFL3kXo/hMwKwYRQX9SK0Im/3TNM9keJuHFpOpWj6bKdpapTBA==" length="3953717"/>
+      <description><![CDATA[<ul><li>Watch Windows PCs</li><li>Recognises Raspberry Pis, mini PCs, NASes, servers and virtual machines, each with its own picture</li><li>Now open source</li></ul>]]></description>
+      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/releases/Pilotlight-1.7.zip" type="application/octet-stream" sparkle:edSignature="tesaOHSxGltJt9ZbEDo732/BQcuyTC6dJdTMsiLGVKF+0r1g65L7pPXqxbbQCERz+ZOnvDze/FHGr9Ylp9RvBQ==" length="3981364"/>
     </item>
   </channel>
 </rss>
