@@ -110,6 +110,24 @@ def model():
     return " ".join(parts) or "Windows PC"
 
 
+def form():
+    """The case type, from the tables the maker put in the firmware."""
+    provider = 0x52534D42  # "RSMB"
+    size = kernel32.GetSystemFirmwareTable(provider, 0, None, 0)
+    table = ctypes.create_string_buffer(size or 1)
+    kernel32.GetSystemFirmwareTable(provider, 0, table, size)
+    data = table.raw[8:]
+    while len(data) > 6:
+        kind, length = data[0], data[1]
+        if kind == 3:
+            return core.case_form(data[5] & 0x7F)
+        end = data.find(b"\0\0", length)  # Its strings, up to an empty one.
+        if end < 0 or length < 4:
+            break
+        data = data[end + 2:]
+    return None
+
+
 class MemoryStatus(ctypes.Structure):
     _fields_ = [("length", w.DWORD), ("load", w.DWORD)] + [(n, ctypes.c_uint64) for n in (
         "total", "available", "commit_limit", "commit_free", "virtual", "virtual_free", "extended")]
@@ -582,7 +600,7 @@ def advertise(config):
 # --- Putting it together --------------------------------------------------
 
 core_tailscale = core.tailscale
-for replacement in (load_openssl, set_timeouts, os_name, chip, model, meminfo, boot_time, is_portable, disk, network_link,
+for replacement in (load_openssl, set_timeouts, os_name, chip, model, meminfo, boot_time, form, is_portable, disk, network_link,
                     Sampler, Processes, Docker, tailscale, Restarts):
     setattr(core, replacement.__name__, replacement)
 core.PLATFORM = "windows"

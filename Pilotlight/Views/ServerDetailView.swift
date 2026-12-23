@@ -94,7 +94,7 @@ struct ServerDetailView: View {
                 if let info = server.info {
                     Text([info.hardwareName, "\(info.cpuCount) cores", Format.ram(info.memoryTotal)]
                         .filter { !$0.isEmpty }.joined(separator: " · "))
-                    Text([info.isLinux || isCompact ? "" : info.model, info.osVersion, server.isRenamed ? server.ownName : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                    Text([info.isMac ? (isCompact ? "" : info.model) : info.modelDetail, info.osVersion, server.isRenamed ? server.ownName : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                 }
                 let pills = isCompact ? AnyLayout(VStackLayout(spacing: 7)) : AnyLayout(HStackLayout(spacing: 16))
                 pills {

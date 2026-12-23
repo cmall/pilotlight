@@ -20,6 +20,9 @@ nonisolated struct HostInfo: Codable, Sendable, Equatable {
     var portable: Bool? = nil
     /// "linux" or "windows" for those agents; missing on Macs.
     var platform: String? = nil
+    /// The case it's in, or how it runs: "laptop", "mini", "server", "vm"… Sent
+    /// by the agents from 1.7; use `kind`.
+    var form: String? = nil
 }
 
 /// One point-in-time reading of a Mac's resource usage.

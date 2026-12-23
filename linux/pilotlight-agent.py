@@ -251,6 +251,32 @@ def network_link():
     return result
 
 
+# SMBIOS case types: what the maker says it's in.
+CASES = {"laptop": (8, 9, 10, 14, 31, 32), "handheld": (11,), "tablet": (30,), "server": (17, 23, 25, 28, 29),
+         "mini": (35, 36), "desktop": (3, 4, 5, 6, 7, 13, 15, 16, 24)}
+
+
+def form():
+    """What sort of machine it is, if anything says."""
+    if os.path.exists("/etc/synoinfo.conf") or os.path.exists("/etc/unraid-version") or os.path.isdir("/etc/ix-applications") \
+            or "truenas" in read("/etc/version").lower() or os.path.exists("/etc/config/uLinux.conf"):
+        return "nas"
+    try:
+        run = subprocess.run(["systemd-detect-virt"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5)
+        virtual = run.stdout.decode().strip()
+    except (OSError, subprocess.SubprocessError):
+        virtual = "none"
+    if virtual not in ("", "none"):
+        return "container" if virtual in ("lxc", "lxc-libvirt", "docker", "podman", "systemd-nspawn", "openvz", "wsl") else "vm"
+    if read("/proc/device-tree/model"):
+        return "board"
+    return case_form(read("/sys/class/dmi/id/chassis_type").strip())
+
+
+def case_form(number):
+    return next((kind for kind, numbers in CASES.items() if str(number) in map(str, numbers)), None)
+
+
 def is_portable():
     return bool(glob.glob("/sys/class/power_supply/BAT*"))
 
@@ -743,18 +769,22 @@ class Agent:
         self.lock = threading.Lock()
         self.clients = set()
         self.restarts = Restarts()
+        self.form = form()
         self.fine, self.coarse, self.bucket, self.minute = deque(maxlen=1800), deque(maxlen=1440), [], None
         self.latest = {}
 
     def hello(self):
         memory = meminfo()
         address = (self.latest.get("tailscale") or {}).get("address")
-        return {
+        result = {
             "protocolVersion": 1, "agentID": self.config["agentID"], "name": self.config.get("name") or socket.gethostname().split(".")[0],
             "model": model(), "chip": chip(), "osVersion": os_name(), "cpuCount": CPUS, "memoryTotal": memory.get("MemTotal", 0),
             "diskTotal": disk()[1], "bootTime": self.restarts.boot, "appVersion": VERSION, "platform": PLATFORM,
             "portable": is_portable(), "addresses": [address] if address else [],
         }
+        if self.form:
+            result["form"] = self.form
+        return result
 
     def trend(self, points=40):
         now, step = time.time(), 3600 / points

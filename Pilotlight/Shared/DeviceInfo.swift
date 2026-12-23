@@ -22,20 +22,7 @@ nonisolated extension HostInfo {
     /// The processor, or on boards that only report an architecture, the board:
     /// "Raspberry Pi 4 Model B" says more than "aarch64".
     var hardwareName: String {
-        guard ["", "aarch64", "arm64", "armv7l", "armv6l", "x86_64"].contains(chip) else { return chip }
-        return model.range(of: " Rev ").map { String(model[..<$0.lowerBound]) } ?? model
-    }
-
-    /// For when there's no picture.
-    var symbol: String {
-        if isPortable { return "laptopcomputer" }
-        if isLinux { return "server.rack" }
-        if isWindows { return "pc" }
-        let kind = UTType(tag: model, tagClass: UTTagClass(rawValue: "com.apple.device-model-code"), conformingTo: nil)?.identifier ?? model.lowercased()
-        if kind.contains("macstudio") { return "macstudio" }
-        if kind.contains("imac") { return "desktopcomputer" }
-        if kind.contains("macpro") { return "macpro.gen3" }
-        return "macmini"
+        ["", "aarch64", "arm64", "armv7l", "armv6l", "x86_64"].contains(chip) ? modelName : chip
     }
 }
 

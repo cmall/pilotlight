@@ -91,9 +91,14 @@ extension MonitorService {
         case .none: return (0, "")
         case .custom: return arrangement.groups[server.id].map { (0, $0) } ?? (1, "Not in a Group")
         case .kind:
-            guard let info = server.info else { return (4, "Other") }
-            if info.isWindows { return (3, "Windows PCs") }
-            return info.isLinux ? (2, "Linux") : info.isPortable ? (1, "Mac Laptops") : (0, "Mac Desktops")
+            guard let info = server.info else { return (6, "Other") }
+            switch info.kind {
+            case .raspberryPi: return (2, "Raspberry Pis")
+            case .virtual, .container: return (5, "Virtual Machines")
+            default: break
+            }
+            if info.isWindows { return (4, "Windows PCs") }
+            return info.isLinux ? (3, "Linux") : info.isPortable ? (1, "Mac Laptops") : (0, "Mac Desktops")
         case .status:
             switch server.status {
             case .down, .stressed: return (0, "Needs Attention")

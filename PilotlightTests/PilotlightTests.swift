@@ -565,7 +565,7 @@ final class ArrangementTests: XCTestCase {
 
     @MainActor func testGrouping() {
         let m = monitor()
-        XCTAssertEqual(m.sections(sort: .name, grouping: .kind).map(\.title), ["Mac Desktops", "Mac Laptops", "Linux"])
+        XCTAssertEqual(m.sections(sort: .name, grouping: .kind).map(\.title), ["Mac Desktops", "Mac Laptops", "Raspberry Pis"])
         XCTAssertEqual(m.sections(sort: .name, grouping: .none).map(\.servers.count), [4])
         m.setGroup(" In-laws ", for: m.servers["pi"]!)
         m.setGroup("Home", for: m.servers["studio"]!)
@@ -576,14 +576,37 @@ final class ArrangementTests: XCTestCase {
         XCTAssertEqual(m.arrangement.groupNames, ["Home"], "an empty group is gone")
     }
 
+    func testMachineKinds() {
+        func info(_ model: String, chip: String = "Intel Core i5", form: String? = nil, platform: String? = "linux") -> HostInfo {
+            HostInfo(protocolVersion: 1, agentID: "a", name: "a", model: model, chip: chip, osVersion: "", cpuCount: 4, memoryTotal: 1,
+                     bootTime: .now, appVersion: "1", platform: platform, form: form)
+        }
+        XCTAssertEqual(info("Raspberry Pi 5 Model B Rev 1.0").kind, .raspberryPi(.standard))
+        XCTAssertEqual(info("Raspberry Pi Zero 2 W Rev 1.0").kind, .raspberryPi(.zero))
+        XCTAssertEqual(info("Raspberry Pi 400 Rev 1.0").kind, .raspberryPi(.keyboard))
+        XCTAssertEqual(info("Raspberry Pi 5 Model B Rev 1.0", chip: "aarch64").hardwareName, "Raspberry Pi 5 Model B")
+        XCTAssertEqual(info("Raspberry Pi 5 Model B Rev 1.0", chip: "aarch64").modelDetail, "", "it's in the line above")
+        let mini = info("Micro Computer(HK) Tech Limited NAB6")
+        XCTAssertEqual(mini.kind, .mini, "even from an old agent")
+        XCTAssertEqual(mini.modelDetail, "Minisforum NAB6 · Mini PC")
+        XCTAssertEqual(info("Dell Inc. PowerEdge R740", form: "server").modelDetail, "Dell PowerEdge R740 · Server")
+        XCTAssertEqual(info("QEMU Standard PC (Q35 + ICH9, 2009)").kind, .virtual)
+        XCTAssertEqual(info("Microsoft Corporation Virtual Machine", form: "desktop", platform: "windows").kind, .virtual)
+        XCTAssertEqual(info("Microsoft Corporation Virtual Machine", platform: "windows").modelDetail, "Microsoft Virtual Machine")
+        XCTAssertEqual(info("Microsoft Corporation Surface Pro 9", form: "tablet", platform: "windows").kind, .tablet)
+        XCTAssertEqual(info("Valve Jupiter", form: "laptop").kind, .handheld)
+        XCTAssertEqual(info("Mac16,10", platform: nil).kind, .mac)
+        XCTAssertEqual(info("Something new", form: "submarine").kind, .server, "types added later are fine")
+    }
+
     @MainActor func testWindowsPCs() {
         let m = monitor()
         m.servers["studio"]?.info?.platform = "windows"
         m.servers["studio"]?.info?.model = "Dell XPS 8960"
-        XCTAssertEqual(m.sections(sort: .name, grouping: .kind).map(\.title), ["Mac Desktops", "Mac Laptops", "Linux", "Windows PCs"])
-        XCTAssertEqual(m.servers["studio"]?.info?.symbol, "pc")
+        XCTAssertEqual(m.sections(sort: .name, grouping: .kind).map(\.title), ["Mac Desktops", "Mac Laptops", "Raspberry Pis", "Windows PCs"])
+        XCTAssertEqual(m.servers["studio"]?.info?.kind, .desktop)
         m.servers["studio"]?.info?.portable = true
-        XCTAssertEqual(m.servers["studio"]?.info?.symbol, "laptopcomputer")
+        XCTAssertEqual(m.servers["studio"]?.info?.kind, .laptop)
     }
 
     @MainActor func testDraggingMachinesAndGroups() {
@@ -615,8 +638,8 @@ final class ArrangementTests: XCTestCase {
         // A machine can't change what type it is.
         let kinds = m.sections(sort: .manual, grouping: .kind)
         XCTAssertFalse(m.move(m.servers["pi"]!, onto: m.servers["studio"], in: kinds[0], of: kinds, grouping: .kind))
-        XCTAssertTrue(m.moveGroup("Linux", onto: "Mac Desktops", among: kinds))
-        XCTAssertEqual(m.sections(sort: .manual, grouping: .kind).map(\.title), ["Linux", "Mac Desktops", "Mac Laptops"])
+        XCTAssertTrue(m.moveGroup("Raspberry Pis", onto: "Mac Desktops", among: kinds))
+        XCTAssertEqual(m.sections(sort: .manual, grouping: .kind).map(\.title), ["Raspberry Pis", "Mac Desktops", "Mac Laptops"])
         XCTAssertEqual(sections().map(\.title), ["Home", "Away", "Not in a Group"], "each way of grouping keeps its order")
     }
 

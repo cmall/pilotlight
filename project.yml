@@ -129,6 +129,7 @@ targets:
       - path: Pilotlight/Views/MachineSections.swift
       - path: Pilotlight/Views/ArtworkView.swift
       - path: Pilotlight/Views/DevicePictureView.swift
+      - path: Pilotlight/Views/MachineDrawing.swift
       - path: Pilotlight/Views/ServerDetailView.swift
       - path: Pilotlight/Views/InsightViews.swift
       - path: Pilotlight/Views/MediaView.swift

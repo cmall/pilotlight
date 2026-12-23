@@ -61,12 +61,10 @@ struct DevicePictureView: View {
             if let info = server.info, let image = DevicePictures.shared.image(id: server.id, info: info) {
                 image.resizable().interpolation(.high).scaledToFit()
             } else {
-                Image(systemName: server.info?.symbol ?? "server.rack")
-                    .font(.system(size: size * 0.36, weight: .medium))
-                    .foregroundStyle(.white)
-                    .frame(width: size * 0.78, height: size * 0.62)
-                    .background(Color(white: 0.36),
-                                in: RoundedRectangle(cornerRadius: size * 0.13))
+                // A Mac's picture may not have arrived yet.
+                let kind = server.info?.kind ?? .server
+                MachineDrawing(kind: kind != .mac ? kind : server.info?.isPortable == true ? .laptop : .mini,
+                               model: server.info?.model ?? "", size: size)
             }
         }
         .frame(width: size, height: size)
