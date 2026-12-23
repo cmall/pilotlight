@@ -4,6 +4,9 @@
 Speaks the same protocol as the Mac app: TLS 1.2 with a pre-shared key derived
 from the network key, carrying length-prefixed JSON. It only sends; nothing a
 client says is ever read as a command. Needs Python 3.8+ and OpenSSL 1.1.1+.
+
+The Windows agent (windows/pilotlight-windows.py) loads this file too, and
+replaces the parts that read the machine.
 """
 import ctypes
 import ctypes.util
@@ -27,14 +30,16 @@ import time
 import uuid
 from collections import deque
 
-VERSION = "1.3"
+VERSION = "1.7"
+PLATFORM = "linux"
 CONFIG = os.environ.get("PILOTLIGHT_CONFIG", "/etc/pilotlight/config.json")
 STATE_DIR = os.environ.get("STATE_DIRECTORY", "/var/lib/pilotlight")
 SAMPLE_INTERVAL = 2
 MAX_CLIENTS = 32
 CPUS = os.cpu_count() or 1
-PAGE = os.sysconf("SC_PAGE_SIZE")
-TICKS = os.sysconf("SC_CLK_TCK")
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+PAGE = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
+TICKS = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
 
 
 def read(path, default=""):
@@ -102,6 +107,13 @@ class TLS:
         lib.SSL_CTX_set_psk_server_callback(self.ctx, self.callback)
 
 
+def set_timeouts(sock):
+    """Kernel timeouts, so the descriptor stays blocking for OpenSSL."""
+    timeout = struct.pack("ll", 10, 0)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVTIMEO, timeout)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, timeout)
+
+
 class Client(threading.Thread):
     """One connected monitor. A single thread does all of its TLS."""
 
@@ -113,11 +125,8 @@ class Client(threading.Thread):
 
     def run(self):
         lib = self.agent.tls.lib
-        # Kernel timeouts, so the descriptor stays blocking for OpenSSL.
         self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        timeout = struct.pack("ll", 10, 0)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVTIMEO, timeout)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, timeout)
+        set_timeouts(self.sock)
         ssl = lib.SSL_new(self.agent.tls.ctx)
         try:
             lib.SSL_set_fd(ssl, self.sock.fileno())
@@ -240,6 +249,10 @@ def network_link():
     except ValueError:
         pass
     return result
+
+
+def is_portable():
+    return bool(glob.glob("/sys/class/power_supply/BAT*"))
 
 
 def disk():
@@ -372,6 +385,10 @@ class Processes:
             group["memory"] += memory
         self.previous, self.at = seen, now
         self.names = {pid: v for pid, v in self.names.items() if pid in seen}
+        return self.top(groups, count, limit)
+
+    @staticmethod
+    def top(groups, count, limit):
         for group in groups.values():
             if group["count"] > 1:
                 del group["pid"]
@@ -400,9 +417,15 @@ class Docker:
     def __init__(self):
         self.previous = {}
 
-    @staticmethod
-    def get(path, url):
-        connection = UnixHTTP(path)
+    @classmethod
+    def find(cls):
+        return next((p for p in cls.SOCKETS if os.path.exists(p)), None)
+
+    connect = staticmethod(UnixHTTP)
+
+    @classmethod
+    def get(cls, path, url):
+        connection = cls.connect(path)
         try:
             connection.request("GET", url)
             response = connection.getresponse()
@@ -415,14 +438,14 @@ class Docker:
 
     def snapshot(self):
         now = time.time()
-        path = next((p for p in self.SOCKETS if os.path.exists(p)), None)
+        path = self.find()
         if not path:
             return {"t": now, "problem": "Docker isn't installed or isn't running.", "containers": []}
         try:
             version = self.get(path, "/version")
             listing = self.get(path, "/containers/json?all=1")
         except PermissionError:
-            return {"t": now, "engine": "Docker", "problem": "Docker is running, but the pilotlight user isn't in the docker group.", "containers": []}
+            return {"t": now, "engine": "Docker", "problem": "Docker is running, but Pilotlight isn't allowed to ask it. Run the installer again.", "containers": []}
         except (OSError, ValueError, http.client.HTTPException) as error:
             return {"t": now, "problem": "Docker isn't answering: %s" % error, "containers": []}
         containers, seen = [], {}
@@ -462,10 +485,10 @@ class Docker:
         seen[full] = (now, used, received, sent)
 
 
-def tailscale():
+def tailscale(program="tailscale"):
     try:
-        output = subprocess.run(["tailscale", "status", "--json", "--peers=false"], stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, timeout=8).stdout
+        output = subprocess.run([program, "status", "--json", "--peers=false"], stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=8, creationflags=NO_WINDOW).stdout
     except FileNotFoundError:
         return {"state": "notInstalled", "warnings": []}
     except (OSError, subprocess.SubprocessError):
@@ -725,8 +748,8 @@ class Agent:
         return {
             "protocolVersion": 1, "agentID": self.config["agentID"], "name": self.config.get("name") or socket.gethostname().split(".")[0],
             "model": model(), "chip": chip(), "osVersion": os_name(), "cpuCount": CPUS, "memoryTotal": memory.get("MemTotal", 0),
-            "diskTotal": disk()[1], "bootTime": self.restarts.boot, "appVersion": VERSION, "platform": "linux",
-            "portable": bool(glob.glob("/sys/class/power_supply/BAT*")), "addresses": [address] if address else [], 
+            "diskTotal": disk()[1], "bootTime": self.restarts.boot, "appVersion": VERSION, "platform": PLATFORM,
+            "portable": is_portable(), "addresses": [address] if address else [],
         }
 
     def trend(self, points=40):
@@ -791,22 +814,25 @@ class Agent:
                 self.restarts.save()
             tick += 1
 
-    def watch_services(self):
-        """On its own thread: a slow Docker mustn't hold up the samples."""
+    def watch_docker(self):
+        """On its own thread: a slow Docker mustn't hold up anything else."""
         docker, tick = Docker(), 0
         while True:
             containers = docker.snapshot()
             if containers.get("engine") or tick % 10 == 0:
                 self.broadcast("docker", containers)
-            if tick % 10 == 0:
-                status = tailscale()
-                if status != self.latest.get("tailscale"):
-                    self.broadcast("tailscale", status)
-                link = network_link()
-                if link and link != self.latest.get("link"):
-                    self.broadcast("link", link)
             tick += 1
             time.sleep(6)
+
+    def watch_network(self):
+        while True:
+            status = tailscale()
+            if status != self.latest.get("tailscale"):
+                self.broadcast("tailscale", status)
+            link = network_link()
+            if link and link != self.latest.get("link"):
+                self.broadcast("link", link)
+            time.sleep(60)
 
     def watch_internet(self):
         internet = Internet(self.config, lambda health: self.broadcast("internet", health))
@@ -836,21 +862,7 @@ class Agent:
                 client.start()
 
 
-def main():
-    try:
-        with open(CONFIG) as f:
-            config = json.load(f)
-    except (OSError, ValueError) as error:
-        sys.exit("Can't read %s: %s. Run install.sh first." % (CONFIG, error))
-    agent = Agent(config)
-
-    def leave(*_):
-        agent.restarts.leaving()
-        os._exit(0)
-
-    signal.signal(signal.SIGTERM, leave)
-    signal.signal(signal.SIGINT, leave)
-
+def start(agent):
     def essential(work):
         try:
             work()
@@ -859,8 +871,29 @@ def main():
             traceback.print_exc()
             os._exit(1)  # systemd starts it again
 
-    for work in (agent.sample_forever, agent.watch_services, agent.watch_internet, agent.serve):
+    for work in (agent.sample_forever, agent.watch_docker, agent.watch_network, agent.watch_internet, agent.serve):
         threading.Thread(target=essential, args=(work,), daemon=True).start()
+
+
+def load_config():
+    try:
+        with open(CONFIG) as f:
+            return json.load(f)
+    except (OSError, ValueError) as error:
+        sys.exit("Can't read %s: %s. Run the installer first." % (CONFIG, error))
+
+
+def main():
+    agent = Agent(load_config())
+
+    def leave(*_):
+        agent.restarts.leaving()
+        os._exit(0)
+
+    signal.signal(signal.SIGTERM, leave)
+    signal.signal(signal.SIGINT, leave)
+
+    start(agent)
     while True:
         signal.pause()
 

@@ -1,0 +1,27 @@
+# Installs the Windows agent on real Windows machines and checks what it reports.
+name: Windows agent
+on:
+  push:
+    paths: [windows/**, linux/pilotlight-agent.py, .github/workflows/windows.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Try everything
+        env:
+          PL_KEY: test-key
+        run: ./windows/ci.ps1
