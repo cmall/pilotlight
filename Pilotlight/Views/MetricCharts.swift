@@ -12,7 +12,10 @@ struct LiveView<Content: View>: View {
     @ViewBuilder let content: (Date) -> Content
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: isOnScreen ? every : 3_600)) { content($0.date) }
+        let step = isOnScreen ? every : 3_600
+        // All of them tick together, so the window is redrawn once, not once each.
+        let start = (Date().timeIntervalSinceReferenceDate / step).rounded(.down) * step
+        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: start), by: step)) { content($0.date) }
     }
 }
 

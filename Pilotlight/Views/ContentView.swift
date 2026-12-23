@@ -186,8 +186,10 @@ struct ServerRow: View {
                     }
                 }
                 Group {
-                    if server.isOnline, let s = server.latest {
-                        Text("CPU \(Format.percent(s.cpuTotal)) · Mem \(Format.percent(server.memoryFraction ?? 0))")
+                    if server.isOnline {
+                        LiveView { _ in
+                            Text(server.current.map { "CPU \(Format.percent($0.cpuTotal)) · Mem \(Format.percent(server.memoryFraction ?? 0))" } ?? "Online")
+                        }
                     } else if server.status == .down, let since = server.offlineSince {
                         Text("Down for \(Format.duration(Date().timeIntervalSince(since)))")
                     } else if server.status == .away {

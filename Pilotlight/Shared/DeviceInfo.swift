@@ -21,7 +21,7 @@ nonisolated extension HostInfo {
     /// "Raspberry Pi 4 Model B" says more than "aarch64".
     var hardwareName: String {
         guard ["", "aarch64", "arm64", "armv7l", "armv6l", "x86_64"].contains(chip) else { return chip }
-        return model.replacing(/\ Rev [\d.]+$/, with: "")
+        return model.range(of: " Rev ").map { String(model[..<$0.lowerBound]) } ?? model
     }
 
     /// For when there's no picture.

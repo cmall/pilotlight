@@ -63,7 +63,7 @@ final class SystemSampler {
         getloadavg(&loads, 3)
 
         // Disk (cheap, but no need to check every tick)
-        if uptime - lastDiskCheck > 30 {
+        if uptime - lastDiskCheck > 120 {
             lastDiskCheck = uptime
             diskFree = SystemInfo.rootVolumeCapacity()?.available
         }

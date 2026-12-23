@@ -18,14 +18,28 @@ final class Server: Identifiable {
     /// What the machine calls itself.
     var ownName: String
     var info: HostInfo?
-    var latest: Sample?
+    /// Changes every two seconds. A view that reads this redraws that often, so
+    /// anything showing many machines reads `current` on a `LiveView` clock instead.
+    var latest: Sample? {
+        didSet {
+            current = latest
+            let stressed = latest.map { $0.pressure >= 4 || $0.cpuTotal > 0.95 || $0.thermal >= 2 } ?? false
+            if stressed != isStressed { isStressed = stressed }
+        }
+    }
+    /// The same reading, without telling anyone it changed.
+    @ObservationIgnored private(set) var current: Sample?
+    private(set) var isStressed = false
     /// Not observed: charts redraw on their own clock, not with every sample.
     @ObservationIgnored var history = SampleHistory()
     /// Changes when a whole new history arrives.
     var historyVersion = 0
     var events: [HostEvent] = []
-    var processes: ProcessSnapshot?
-    var docker: DockerSnapshot?
+    var processes: ProcessSnapshot? { didSet { currentProcesses = processes } }
+    var docker: DockerSnapshot? { didSet { currentDocker = docker } }
+    /// Like `current`: for views on a clock of their own.
+    @ObservationIgnored private(set) var currentProcesses: ProcessSnapshot?
+    @ObservationIgnored private(set) var currentDocker: DockerSnapshot?
     var media: MediaSnapshot?
     var internet: InternetHealth?
     var tailscale: TailscaleStatus?
@@ -64,8 +78,7 @@ final class Server: Identifiable {
 
     var status: Status {
         if isOnline {
-            if let s = latest, s.pressure >= 4 || s.cpuTotal > 0.95 || s.thermal >= 2 { return .stressed }
-            return .online
+            return isStressed ? .stressed : .online
         }
         if alertedDown { return .down }
         return isAway ? .away : .reconnecting
@@ -85,8 +98,8 @@ final class Server: Identifiable {
     }
 
     var memoryFraction: Double? {
-        guard let latest, let total = info?.memoryTotal, total > 0 else { return nil }
-        return min(1, Double(latest.memUsed) / Double(total))
+        guard let current, let total = info?.memoryTotal, total > 0 else { return nil }
+        return min(1, Double(current.memUsed) / Double(total))
     }
 
     var isRenamed: Bool { name != ownName }

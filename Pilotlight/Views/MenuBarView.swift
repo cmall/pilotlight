@@ -53,10 +53,12 @@ private struct MenuBarServerRow: View {
             StatusDot(status: server.status)
             Text(server.name).lineLimit(1)
             Spacer()
-            if server.isOnline, let s = server.latest {
-                Group {
-                    Text("CPU \(Format.percent(s.cpuTotal))")
-                    Text("Mem \(Format.percent(server.memoryFraction ?? 0))")
+            if server.isOnline {
+                LiveView { _ in
+                    HStack(spacing: 8) {
+                        Text("CPU \(server.current.map { Format.percent($0.cpuTotal) } ?? "—")")
+                        Text("Mem \(server.memoryFraction.map(Format.percent) ?? "—")")
+                    }
                 }
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
