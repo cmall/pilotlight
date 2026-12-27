@@ -3,10 +3,12 @@
 # to use the "pilotlight" key in your keychain), pushes the files, then pushes
 # the source with the feed that points to them, so no Mac is sent to a file
 # that isn't there yet.
+# With --stage it stops before pushing and prints the push command.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ "$(git branch --show-current)" = main ] || { echo "Switch to main first."; exit 1; }
-if ! git push --dry-run --quiet origin main; then
+stage=; [ "${1:-}" = --stage ] && stage=1
+if [ -z "$stage" ] && ! git push --dry-run --quiet origin main; then
   echo "Can't push to $(git remote get-url origin). Unlock 1Password (it holds the SSH key) and try again."
   exit 1
 fi
@@ -49,9 +51,15 @@ for file in "$zip" Pilotlight.zip pilotlight-linux.tgz pilotlight-windows.zip; d
 done
 commit=$(git commit-tree "$(GIT_INDEX_FILE=$index git write-tree)" -m "Pilotlight $version")
 rm -f "$index"
-git push --force origin "${commit}:refs/heads/releases"
+git branch --quiet --force releases "$commit"
 
 git add -A
 git diff --cached --quiet || git commit --quiet -m "Pilotlight $version"
+if [ -n "$stage" ]; then
+  echo "Staged $version. Publish it with:"
+  echo "  git push --force origin releases && git push origin main"
+  exit
+fi
+git push --force origin releases
 git push origin main
 echo "Published $version."

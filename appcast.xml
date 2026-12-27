@@ -3,13 +3,13 @@
   <channel>
     <title>Pilotlight</title>
     <item>
-      <title>1.7</title>
-      <pubDate>Wed, 23 Dec 2026 18:21:48 -0000</pubDate>
-      <sparkle:version>11</sparkle:version>
-      <sparkle:shortVersionString>1.7</sparkle:shortVersionString>
+      <title>1.8</title>
+      <pubDate>Sun, 27 Dec 2026 05:03:46 -0000</pubDate>
+      <sparkle:version>15</sparkle:version>
+      <sparkle:shortVersionString>1.8</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Watch Windows PCs</li><li>Recognises Raspberry Pis, mini PCs, NASes, servers and virtual machines, each with its own picture</li><li>Now open source</li></ul>]]></description>
-      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/releases/Pilotlight-1.7.zip" type="application/octet-stream" sparkle:edSignature="tesaOHSxGltJt9ZbEDo732/BQcuyTC6dJdTMsiLGVKF+0r1g65L7pPXqxbbQCERz+ZOnvDze/FHGr9Ylp9RvBQ==" length="3981364"/>
+      <description><![CDATA[<ul><li>Machines that moved to another network are found again through Tailscale</li><li>Before saying a machine is down, Pilotlight checks whether it's really off, or on without Pilotlight answering</li><li>When a machine is back, it says why it was gone: shut down, crash, network problem, sleep, or Pilotlight not running</li><li>New Downtime list for every machine</li><li>One alert, not one for each, when this Mac loses its own network</li><li>Correct restart times for Raspberry Pis</li><li>A stalled connection is retried</li></ul>]]></description>
+      <enclosure url="https://raw.githubusercontent.com/cmall/pilotlight/releases/Pilotlight-1.8.zip" type="application/octet-stream" sparkle:edSignature="DKi0lXqxOKvWrs7oBHjCPk+c9FrNEvWtHmKD5zHkJuZcCsV8OFy2rYOEZVu2tiTZn/rThgmKFiAu3uEOdziLBg==" length="4090414"/>
     </item>
   </channel>
 </rss>
