@@ -64,6 +64,8 @@ private struct MenuBarServerRow: View {
                 .foregroundStyle(.secondary)
             } else if server.status == .down {
                 Text("Down").font(.caption.weight(.semibold)).foregroundStyle(.red)
+            } else if server.status == .unanswered {
+                Text("Not answering").font(.caption).foregroundStyle(.orange)
             } else if server.status == .away {
                 Text(server.isAsleep ? "Asleep" : "Away").font(.caption).foregroundStyle(.secondary)
             } else {

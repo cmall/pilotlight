@@ -23,6 +23,9 @@ nonisolated struct HostInfo: Codable, Sendable, Equatable {
     /// The case it's in, or how it runs: "laptop", "mini", "server", "vm"… Sent
     /// by the agents from 1.7; use `kind`.
     var form: String? = nil
+    /// Different after every restart, and unlike `bootTime` it doesn't move when
+    /// the clock is set (1.8+).
+    var bootID: String? = nil
 }
 
 /// One point-in-time reading of a Mac's resource usage.

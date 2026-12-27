@@ -501,6 +501,9 @@ class Restarts(core.Restarts):
             self.events = self.events[-50:]
         self.save()
 
+    def follow_clock(self):
+        return 0  # A PC's clock keeps running while it's off.
+
     def classify(self):
         # Windows writes these in its first moments; give it time to.
         time.sleep(max(0, min(45, self.boot + 45 - time.time())))

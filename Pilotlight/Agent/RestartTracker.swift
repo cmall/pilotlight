@@ -15,6 +15,8 @@ final class RestartTracker {
         var lastAlive: Date
         var appQuit: Bool
         var poweringOff: Bool
+        /// Missing in what versions before 1.8 saved.
+        var bootID: String?
     }
 
     static let maxEvents = 50
@@ -26,6 +28,8 @@ final class RestartTracker {
 
     init(directory: URL = RestartTracker.defaultDirectory,
          currentBoot: Date = SystemInfo.bootTime(),
+         bootID: String? = SystemInfo.bootID(),
+         shutdownWasRecorded: (Date, Date) -> Bool = SystemInfo.shutdownWasRecorded,
          shutdownReason: @autoclosure () -> String? = SystemInfo.shutdownReason(),
          now: Date = Date()) {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -36,9 +40,16 @@ final class RestartTracker {
         events = (try? decoder.decode([HostEvent].self, from: Data(contentsOf: eventsURL))) ?? []
         let previous = try? decoder.decode(State.self, from: Data(contentsOf: stateURL))
 
-        state = State(bootTime: currentBoot, lastAlive: now, appQuit: false, poweringOff: false)
+        state = State(bootTime: currentBoot, lastAlive: now, appQuit: false, poweringOff: false, bootID: bootID)
 
-        if let previous, abs(previous.bootTime.timeIntervalSince(currentBoot)) > 2 {
+        // The boot time moves when the clock is corrected; the ID doesn't.
+        let restarted = previous.map { old in
+            if let before = old.bootID, let bootID { return before != bootID }
+            return abs(old.bootTime.timeIntervalSince(currentBoot)) > 30
+        } ?? false
+        if var previous, restarted {
+            // Shut down from the login window or the command line, which apps aren't told about.
+            if !previous.poweringOff, shutdownWasRecorded(previous.lastAlive.addingTimeInterval(-5), currentBoot) { previous.poweringOff = true }
             events.append(Self.classify(previous: previous, currentBoot: currentBoot, reason: shutdownReason()))
             if events.count > Self.maxEvents { events.removeFirst(events.count - Self.maxEvents) }
             saveEvents()

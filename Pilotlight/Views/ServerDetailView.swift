@@ -30,6 +30,7 @@ struct ServerDetailView: View {
                 statTiles
                 charts
                 insights
+                downtimeHistory
                 restartHistory
                 serverAlerts
             }
@@ -76,6 +77,7 @@ struct ServerDetailView: View {
         case .reconnecting: "Connecting…"
         case .away: server.isAsleep ? "Asleep" : "Away"
         case .down: "Down"
+        case .unanswered: "On, but Pilotlight isn't answering"
         }
     }
 
@@ -139,12 +141,15 @@ struct ServerDetailView: View {
         guard !server.isOnline else { return nil }
         let since = server.offlineSince.map { " for \(Format.duration(Date().timeIntervalSince($0)))" } ?? ""
         let away = server.status == .away
-        let title = away ? (server.isAsleep ? "Asleep" : "Away") + since : server.status == .down ? "Unreachable\(since)" : "Connecting…"
-        let detail = away ? "Laptops don't raise an alert when they sleep or leave the network." : server.lastError ?? "Waiting for the first response."
+        let on = server.status == .unanswered
+        let title = on ? "On, but Pilotlight isn't answering" + since : away ? (server.isAsleep ? "Asleep" : "Away") + since : server.status == .down ? "Unreachable\(since)" : "Connecting…"
+        let detail = on ? "The machine answers a ping, so it's running and its network works. Open Pilotlight there, or restart it."
+            : server.status == .down && server.reach == .silent ? "It doesn't answer a ping either, so it's off or its network is down. Pilotlight works out which when it's back."
+            : away ? "Laptops don't raise an alert when they sleep or leave the network." : server.lastError ?? "Waiting for the first response."
         return AnyView(
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: server.status == .down ? "exclamationmark.octagon.fill" : away ? "moon.zzz.fill" : "arrow.triangle.2.circlepath")
-                    .foregroundStyle(server.status == .down ? .red : .secondary)
+                Image(systemName: server.status == .down ? "exclamationmark.octagon.fill" : on ? "exclamationmark.triangle.fill" : away ? "moon.zzz.fill" : "arrow.triangle.2.circlepath")
+                    .foregroundStyle(server.status == .down ? .red : on ? .orange : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline)
                     Text(detail).font(.callout).foregroundStyle(.secondary)
@@ -269,6 +274,20 @@ struct ServerDetailView: View {
 
     // MARK: History
 
+    /// Only what this device saw for itself, so a phone usually has none.
+    @ViewBuilder
+    private var downtimeHistory: some View {
+        if !server.downtimes.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Downtime").font(.headline)
+                ForEach(server.downtimes.reversed()) { downtime in
+                    DowntimeRow(downtime: downtime)
+                    Divider()
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var restartHistory: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -337,6 +356,51 @@ struct ChartCard<Content: View>: View {
         }
         .padding(14)
         .card()
+    }
+}
+
+struct DowntimeRow: View {
+    let downtime: Downtime
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: icon).foregroundStyle(color).frame(width: 18)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(downtime.title).font(.callout.weight(.medium))
+                    Spacer()
+                    Text(Format.duration(downtime.duration)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+                Text("\(Format.time(downtime.start)) – \(downtime.end.map(Format.time) ?? "now")")
+                    .font(.caption).foregroundStyle(.secondary)
+                if !downtime.detail.isEmpty {
+                    Text(downtime.detail).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+            }
+        }
+    }
+
+    private var icon: String {
+        switch downtime.cause {
+        case .ongoing: "exclamationmark.octagon.fill"
+        case .shutDown: "power.circle"
+        case .crashed: "bolt.trianglebadge.exclamationmark.fill"
+        case .restarted: "arrow.clockwise.circle"
+        case .network: "network.slash"
+        case .appStopped: "app.badge"
+        case .asleep: "moon.zzz"
+        case .stayedOn: "questionmark.circle"
+        }
+    }
+
+    private var color: Color {
+        switch downtime.cause {
+        case .ongoing, .crashed: .red
+        case .network, .appStopped: .orange
+        case .shutDown, .restarted, .asleep, .stayedOn: .secondary
+        }
     }
 }
 

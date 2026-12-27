@@ -10,7 +10,12 @@ final class Server: Identifiable {
         case online, stressed, reconnecting, down
         /// Asleep or out of reach, and that's fine (a laptop).
         case away
+        /// The machine is on, but Pilotlight there isn't answering.
+        case unanswered
     }
+
+    /// What we get from a machine that Pilotlight can't connect to.
+    enum Reach { case answersPing, silent }
 
     let id: String
     /// What to call it: the user's name for it, or its own.
@@ -51,6 +56,9 @@ final class Server: Identifiable {
     /// Where we reached it; stands in for what versions before 1.3 don't send.
     var reachedAt: String?
     var alertedDown = false
+    /// nil until we've checked.
+    var reach: Reach?
+    var downtimes: [Downtime] = []
     var muted = false
     /// The user's choice; nil means "unless it's a laptop".
     var alertsWhenOffline: Bool?
@@ -60,6 +68,10 @@ final class Server: Identifiable {
     var isAway = false
     var endpoints: [EndpointKey] = []
     var lastBootTime: Date?
+    var lastBootID: String?
+    var port: UInt16?
+    /// See `KnownServer.directAddress`.
+    var directAddress: String?
     var isThisMac = false
 
     @ObservationIgnored weak var activeLink: PeerLink?
@@ -67,8 +79,18 @@ final class Server: Identifiable {
     @ObservationIgnored var stoppedContainers = Set<String>()
     /// Boot time of a restart we noticed on hello, waiting for the agent's events to classify it.
     @ObservationIgnored var pendingRestart: Date?
-    /// How long the server was down, if we alerted that it was down.
-    @ObservationIgnored var pendingRecovery: TimeInterval?
+    /// When it came back from a downtime we haven't explained yet; its history says what happened.
+    @ObservationIgnored var pendingReturn: Date?
+    /// It said it was going to sleep before we lost it.
+    @ObservationIgnored var saidAsleep = false
+    /// It was lost along with everything else, which was one alert for all.
+    @ObservationIgnored var lostWithOthers = false
+    /// We alerted about Pilotlight not answering, not about the machine being down.
+    @ObservationIgnored var alertedUnanswered = false
+    /// When we noticed it was gone, a little after `offlineSince`.
+    @ObservationIgnored var disconnectedAt = Date.distantPast
+    @ObservationIgnored var nextProbe = Date.distantPast
+    @ObservationIgnored var isProbing = false
 
     init(id: String, name: String) {
         self.id = id
@@ -80,12 +102,12 @@ final class Server: Identifiable {
         if isOnline {
             return isStressed ? .stressed : .online
         }
-        if alertedDown { return .down }
+        if alertedDown { return reach == .answersPing ? .unanswered : .down }
         return isAway ? .away : .reconnecting
     }
 
     /// Unlike `status`, doesn't depend on the latest sample.
-    var isDown: Bool { !isOnline && alertedDown }
+    var isDown: Bool { !isOnline && alertedDown && reach != .answersPing }
 
     var watchesOffline: Bool { alertsWhenOffline ?? !(info?.isPortable ?? false) }
 
@@ -106,6 +128,11 @@ final class Server: Identifiable {
 
     var record: KnownServer {
         KnownServer(id: id, name: name, endpoints: endpoints, lastBootTime: lastBootTime, muted: muted, info: info,
-                    alertsWhenOffline: alertsWhenOffline)
+                    alertsWhenOffline: alertsWhenOffline, directAddress: directAddress, port: port, lastSeen: lastSeen)
+    }
+
+    var routes: [EndpointKey] {
+        // Our own Mac is always here, whatever the network does.
+        isThisMac ? endpoints + [.host("127.0.0.1", port: port ?? Transport.defaultPort)] : record.routes
     }
 }

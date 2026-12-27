@@ -229,7 +229,9 @@ struct ServerRow: View {
                             Text(server.current.map { "CPU \(Format.percent($0.cpuTotal)) · Mem \(Format.percent(server.memoryFraction ?? 0))" } ?? "Online")
                         }
                     } else if server.status == .down, let since = server.offlineSince {
-                        Text("Down for \(Format.duration(Date().timeIntervalSince(since)))")
+                        LiveView { _ in Text("Down for \(Format.duration(Date().timeIntervalSince(since)))") }
+                    } else if server.status == .unanswered {
+                        Text("On, but not answering")
                     } else if server.status == .away {
                         Text(server.isAsleep ? "Asleep" : "Away")
                     } else {

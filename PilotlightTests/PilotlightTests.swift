@@ -87,21 +87,21 @@ final class SystemTests: XCTestCase {
         let boot2 = Date(timeIntervalSince1970: 2_000_000)
         let boot3 = Date(timeIntervalSince1970: 3_000_000)
 
-        let first = RestartTracker(directory: dir, currentBoot: boot1, shutdownReason: "wdog")
+        let first = RestartTracker(directory: dir, currentBoot: boot1, bootID: "1", shutdownWasRecorded: { _, _ in false }, shutdownReason: "wdog")
         XCTAssertTrue(first.events.isEmpty)
         first.heartbeat(now: boot1.addingTimeInterval(500))
 
         // Same boot, app relaunched: no event.
-        XCTAssertTrue(RestartTracker(directory: dir, currentBoot: boot1, shutdownReason: nil).events.isEmpty)
+        XCTAssertTrue(RestartTracker(directory: dir, currentBoot: boot1, bootID: "1", shutdownWasRecorded: { _, _ in false }, shutdownReason: nil).events.isEmpty)
 
         // New boot without an orderly shutdown: unexpected.
-        let second = RestartTracker(directory: dir, currentBoot: boot2, shutdownReason: "panic")
+        let second = RestartTracker(directory: dir, currentBoot: boot2, bootID: "2", shutdownWasRecorded: { _, _ in false }, shutdownReason: "panic")
         XCTAssertEqual(second.events.last?.kind, .unexpectedRestart)
         XCTAssertTrue(second.events.last!.detail.contains("panic"))
         second.markPoweringOff()
 
         // New boot after power-off notification: clean.
-        let third = RestartTracker(directory: dir, currentBoot: boot3, shutdownReason: nil)
+        let third = RestartTracker(directory: dir, currentBoot: boot3, bootID: "3", shutdownWasRecorded: { _, _ in false }, shutdownReason: nil)
         XCTAssertEqual(third.events.map(\.kind), [.unexpectedRestart, .cleanRestart])
     }
 }
@@ -496,7 +496,7 @@ final class AwayTests: XCTestCase {
             try await Task.sleep(for: .seconds(1))
             server.stop()
             try await Task.sleep(for: .seconds(13))
-            XCTAssertEqual(monitor.servers["A"]?.status, portable ? .away : .down)
+            XCTAssertEqual(monitor.servers["A"]?.status, portable ? .away : .unanswered, "this Mac answers a ping")
             XCTAssertEqual(sink.alerts.map(\.kind), portable ? [] : [.down])
             monitor.configure(.init(enabled: false, networkKey: "k", useBonjour: false, manualHosts: []))
         }

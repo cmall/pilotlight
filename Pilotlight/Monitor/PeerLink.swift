@@ -23,6 +23,7 @@ final class PeerLink {
     var isStandby = false
 
     @ObservationIgnored private(set) var lastMessage = Date.distantPast
+    @ObservationIgnored private(set) var startedAt = Date.distantPast
     @ObservationIgnored private(set) var nextAttempt = Date.distantPast
     @ObservationIgnored private var backoff: TimeInterval = 2
     @ObservationIgnored private var connection: FramedConnection?
@@ -31,11 +32,15 @@ final class PeerLink {
     @ObservationIgnored var onMessage: ((PeerLink, WireMessage) -> Void)?
     @ObservationIgnored var onDisconnect: ((PeerLink) -> Void)?
 
+    /// Something is there, but it isn't sharing: the machine is on.
+    @ObservationIgnored private(set) var wasRefused = false
+
     init(key: EndpointKey) {
         self.key = key
     }
 
     var remoteAddress: String? { connection?.remoteAddress }
+    var remotePort: UInt16? { connection?.remotePort }
 
     var isActive: Bool { connection != nil }
 
@@ -44,11 +49,13 @@ final class PeerLink {
     func connect(parameters: NWParameters, now: Date = Date()) {
         guard connection == nil else { return }
         state = .connecting
+        startedAt = now
         let framed = FramedConnection(connection: NWConnection(to: endpoint, using: parameters))
         framed.onReady = { [weak self] in
             guard let self else { return }
             self.state = .connected
             self.backoff = 2
+            self.wasRefused = false
             self.lastMessage = Date()
         }
         framed.onMessage = { [weak self] message in
@@ -59,6 +66,7 @@ final class PeerLink {
         framed.onClose = { [weak self] error in
             guard let self else { return }
             self.connection = nil
+            self.wasRefused = error == .posix(.ECONNREFUSED)
             self.state = .failed(self.dropReason ?? Transport.describe(error))
             self.dropReason = nil
             self.scheduleRetry()

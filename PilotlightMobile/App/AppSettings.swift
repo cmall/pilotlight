@@ -26,4 +26,7 @@ final class AppSettings {
         manualHosts = SharedStore.manualHosts
         notifications = SharedStore.preferences
     }
+
+    /// What alerts call this device.
+    var trimmedName: String { "This iPhone" }
 }

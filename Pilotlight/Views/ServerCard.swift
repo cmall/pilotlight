@@ -52,6 +52,8 @@ struct ServerCard: View {
             return "Connecting…"
         case .away:
             return server.isAsleep ? "Asleep" : "Away"
+        case .unanswered:
+            return "On, but not answering"
         case .down:
             return "Down \(Format.duration(now.timeIntervalSince(server.offlineSince ?? now)))"
         }

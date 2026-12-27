@@ -184,6 +184,21 @@ nonisolated enum SystemInfo {
         return Date(timeIntervalSince1970: Double(tv.tv_sec) + Double(tv.tv_usec) / 1_000_000)
     }
 
+    static func bootID() -> String? { Sysctl.string("kern.bootsessionuuid") }
+
+    /// macOS noted an orderly shutdown before this start. It often doesn't, so
+    /// finding nothing proves nothing.
+    static func shutdownWasRecorded(from: Date, to: Date) -> Bool {
+        setutxent_wtmp(0) // Newest first.
+        defer { endutxent_wtmp() }
+        while let entry = getutxent_wtmp() {
+            let time = Date(timeIntervalSince1970: Double(entry.pointee.ut_tv.tv_sec))
+            if time < from { return false }
+            if Int32(entry.pointee.ut_type) == SHUTDOWN_TIME, time <= to { return true }
+        }
+        return false
+    }
+
     /// Apple silicon reports the hardware reason for the previous shutdown,
     /// e.g. "ap_restart" or watchdog/panic codes.
     static func shutdownReason() -> String? {
@@ -232,7 +247,8 @@ nonisolated enum SystemInfo {
             bootTime: bootTime(),
             appVersion: appVersion(),
             addresses: LocalAddresses.tailscale(),
-            portable: hasBattery
+            portable: hasBattery,
+            bootID: bootID()
         )
     }
 }

@@ -19,8 +19,8 @@ enum StatusRefresher {
         let key = SharedStore.networkKey
         guard !key.isEmpty else { return nil }
         let known = SharedStore.servers
-        var targets = known.map { StatusFetcher.Target(id: $0.id, endpoints: $0.endpoints) }
-        let covered = Set(known.flatMap(\.endpoints))
+        var targets = known.map { StatusFetcher.Target(id: $0.id, endpoints: $0.routes) }
+        let covered = Set(known.flatMap(\.routes))
         for host in SharedStore.manualHosts.compactMap(EndpointKey.parse) where !covered.contains(host) {
             targets.append(.init(id: nil, endpoints: [host]))
         }

@@ -19,6 +19,7 @@
 		0AE5BF0B7DFD39F4FE9EE91F /* LocalAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = E973D7B9620EC6DBBEEEC7C5 /* LocalAddresses.swift */; };
 		0C06C5C186E64986400F53E3 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFCBFBF3ED7E00A745A5F36F /* Format.swift */; };
 		0C58C5C289E27FEEAAD1DEAE /* InternetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2EF33B8100E8729BECD9CB /* InternetView.swift */; };
+		0CAC968935F4E307D318980C /* ReachabilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64C6C7CC226441061BA8E3C1 /* ReachabilityTests.swift */; };
 		0CFC62DF1E6DFCCED9D7A4C5 /* MetricCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C905DDABA18BAD58F922DD6A /* MetricCharts.swift */; };
 		0D7BC22D7364A7216BECC960 /* Alerter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD08DD51DEB09D8B6986F379 /* Alerter.swift */; };
 		0E79F288202D69E0B84466DF /* Arrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FCD08B514DA6D1114F2085 /* Arrangement.swift */; };
@@ -50,6 +51,7 @@
 		2E5DD8DEB26418B8B7B1158A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B225BDD2853499E537527C5E /* ContentView.swift */; };
 		2E9A217ABE3F68AE1ABDAF6F /* PairPhoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D98338E1F8D3E14AC7CB01 /* PairPhoneView.swift */; };
 		302B2680EFCB16582AC38992 /* InsightViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 458471442D35704F31D6E143 /* InsightViews.swift */; };
+		30BBF1543C64854E6A611509 /* Downtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D2A2F8CD27E372A976FC19 /* Downtime.swift */; };
 		3224BA13AE3006710D1B3783 /* AVCaptureAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225422FBD5FBFD9C1533B80F /* AVCaptureAccess.swift */; };
 		329661309BA1970172D578D3 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22DA2B319A77EAD801D6772 /* SharedStore.swift */; };
 		333A442BE81AD2128E7D91D3 /* PairPhoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D98338E1F8D3E14AC7CB01 /* PairPhoneView.swift */; };
@@ -73,6 +75,7 @@
 		4659AA9DCA55C6FC3E384F03 /* TailscaleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9127BBB7EDEC9D5D843CA4BD /* TailscaleMonitor.swift */; };
 		4862C22D39AFFB058CE537AF /* MediaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64C19BC9656C3679FE1F2C90 /* MediaModels.swift */; };
 		4990E68EF7296E254913B28F /* MediaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64C19BC9656C3679FE1F2C90 /* MediaModels.swift */; };
+		4CDF4D6ECF6D45C0E8C7009D /* Ping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2F0C5B9E6679C0C6837B42 /* Ping.swift */; };
 		51843E65C5F36D4D7959570C /* MachineKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B69630F72D1F529DF366EA9 /* MachineKind.swift */; };
 		533FD57D185802D04012E469 /* Trend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254A658AD2061012E3893E67 /* Trend.swift */; };
 		534ABC66919D9468642E8A34 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E7FFCF3C4B5D720EC833798 /* MenuBarView.swift */; };
@@ -108,6 +111,7 @@
 		885866B4428342510A7237A7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 334D80F2665361EEC07C2297 /* PrivacyInfo.xcprivacy */; };
 		8B325E7AE302F96F1E93AD3F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A8031BC33B512D5442FB21 /* AppModel.swift */; };
 		8BECD98023D09CA6796BD7AA /* MediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D5CB2EC554B710A0A42AF2 /* MediaView.swift */; };
+		8C3509C755FD8B9CE8C3A626 /* Ping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2F0C5B9E6679C0C6837B42 /* Ping.swift */; };
 		8C46959CEEA0E26EAF3C2E3D /* PairingLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE36FDE3FC26A62006B83F0B /* PairingLink.swift */; };
 		8D07669C1FB32EDD38ADA283 /* StatusFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360BDAD4942E2D212B9F2C73 /* StatusFetcher.swift */; };
 		8DEC3A640BA1034F5FFDC1D4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91E4C016B58F2FA02E5C629F /* SettingsView.swift */; };
@@ -134,13 +138,16 @@
 		A1D1D5C8E5493EAACB973F5F /* MetricCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C905DDABA18BAD58F922DD6A /* MetricCharts.swift */; };
 		A240DF0DE704971F1B9FF3C7 /* MacPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E35652F27E20D32DFD5171 /* MacPictures.swift */; };
 		A257C1B7802F31F3BBE5E1A3 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 0FC893F74F8A855C7E8DDC0B /* Sparkle-LICENSE.txt */; };
+		A3C11ABEE0A128D18AB0AC79 /* Ping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2F0C5B9E6679C0C6837B42 /* Ping.swift */; };
 		A413E4C6A9B8379AF06D6C64 /* MachineSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EC4F95930F4E06CE47C502A /* MachineSections.swift */; };
 		A43CC782A4E382DDECBEB469 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB2C0BD17E46DAF7D18BBC36 /* Palette.swift */; };
 		A455335E0229A0793130581E /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C92897807E595814C1BE12 /* Keychain.swift */; };
 		A691149AB5E2056135A107F9 /* CloudAlertSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63B230C01927C2BF7E2F7828 /* CloudAlertSender.swift */; };
+		A72AD2BE0259302D3A819248 /* Downtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D2A2F8CD27E372A976FC19 /* Downtime.swift */; };
 		A75F059D0F3FDE6CE5A00CF9 /* AgentServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962EEFF4A238AA8F04E909FD /* AgentServer.swift */; };
 		A80E50DA5509B30D324C1601 /* CloudAlertSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63B230C01927C2BF7E2F7828 /* CloudAlertSender.swift */; };
 		AB2815413B5405F78BBF6897 /* SampleFleet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 231E4534950DA950C3C2A741 /* SampleFleet.swift */; };
+		AB43262F7F149319FE9DBF2B /* Downtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D2A2F8CD27E372A976FC19 /* Downtime.swift */; };
 		AB7896A7B5FE728222E6036E /* FramedConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BD1640388A2DC7FEA3F4C6 /* FramedConnection.swift */; };
 		ACC354754DFBED5F0007005E /* PeerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CD6C26070FD8EAEF87ECAD1 /* PeerLink.swift */; };
 		AE5415357BE9372455D52CB4 /* Trend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254A658AD2061012E3893E67 /* Trend.swift */; };
@@ -195,6 +202,7 @@
 		EA698432C57BB6DB6EB569F3 /* MonitorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B726E652A631CDC15CCAC56 /* MonitorService.swift */; };
 		EAC50D8E03A1AD77F5482D5C /* NetworkLinkReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FA1B38848347DA7108ED2E /* NetworkLinkReader.swift */; };
 		EAE8C63BBBBE873AA1D9BBA6 /* InsightViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 458471442D35704F31D6E143 /* InsightViews.swift */; };
+		EC4A615907BD12ACD2A9C4E0 /* Downtime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D2A2F8CD27E372A976FC19 /* Downtime.swift */; };
 		ECBA0548CC0EEC181146F513 /* MachineSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EC4F95930F4E06CE47C502A /* MachineSections.swift */; };
 		ED7AD1D1F7BC7185EF692BB7 /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9F288C5000DEFF21CBA820 /* DeviceInfo.swift */; };
 		ED9BB1665F823E93EAA448E3 /* FramedConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1BD1640388A2DC7FEA3F4C6 /* FramedConnection.swift */; };
@@ -286,6 +294,7 @@
 		35E3377FC3EFBF87443CF790 /* PilotlightMobileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotlightMobileApp.swift; sourceTree = "<group>"; };
 		360BDAD4942E2D212B9F2C73 /* StatusFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusFetcher.swift; sourceTree = "<group>"; };
 		3C824BEC129C081FF78B3E54 /* PilotlightAppStore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PilotlightAppStore.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E2F0C5B9E6679C0C6837B42 /* Ping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ping.swift; sourceTree = "<group>"; };
 		3E7FFCF3C4B5D720EC833798 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		40B756F7CB3D6227415E06C7 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		458471442D35704F31D6E143 /* InsightViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightViews.swift; sourceTree = "<group>"; };
@@ -300,6 +309,7 @@
 		61487956E1C15A5C49FBE150 /* LegacyMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyMigration.swift; sourceTree = "<group>"; };
 		63B230C01927C2BF7E2F7828 /* CloudAlertSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudAlertSender.swift; sourceTree = "<group>"; };
 		64C19BC9656C3679FE1F2C90 /* MediaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaModels.swift; sourceTree = "<group>"; };
+		64C6C7CC226441061BA8E3C1 /* ReachabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReachabilityTests.swift; sourceTree = "<group>"; };
 		64F4C7D3367695C3E03F868C /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		6AAF1EC00F69734203A03A10 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		6CD6C26070FD8EAEF87ECAD1 /* PeerLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerLink.swift; sourceTree = "<group>"; };
@@ -326,6 +336,7 @@
 		9B3CDC4F19B5F23F23EE1AC8 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A1378DA128F9CE9CC84A0248 /* PilotlightWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PilotlightWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A23DB92E5F70CC0A7477A3B1 /* TourTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TourTests.swift; sourceTree = "<group>"; };
+		A2D2A2F8CD27E372A976FC19 /* Downtime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Downtime.swift; sourceTree = "<group>"; };
 		A56DF8FCA4ADD88F72F5D560 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		A6847BF3AC7DE59525E9EC09 /* FleetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FleetSnapshot.swift; sourceTree = "<group>"; };
 		AC9F288C5000DEFF21CBA820 /* DeviceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
@@ -414,6 +425,7 @@
 				72FCD08B514DA6D1114F2085 /* Arrangement.swift */,
 				DEEB7D7B8775E0DD7E78AFD3 /* CloudAlerts.swift */,
 				AC9F288C5000DEFF21CBA820 /* DeviceInfo.swift */,
+				A2D2A2F8CD27E372A976FC19 /* Downtime.swift */,
 				EFCBFBF3ED7E00A745A5F36F /* Format.swift */,
 				B1BD1640388A2DC7FEA3F4C6 /* FramedConnection.swift */,
 				50221157E10973068D112CFD /* KnownServer.swift */,
@@ -461,6 +473,7 @@
 			isa = PBXGroup;
 			children = (
 				3236686A29D6C6C01FEBCCE1 /* PilotlightTests.swift */,
+				64C6C7CC226441061BA8E3C1 /* ReachabilityTests.swift */,
 			);
 			path = PilotlightTests;
 			sourceTree = "<group>";
@@ -593,6 +606,7 @@
 				7E21DE5DE62861A57692DBE9 /* CloudSelfTest.swift */,
 				8B726E652A631CDC15CCAC56 /* MonitorService.swift */,
 				6CD6C26070FD8EAEF87ECAD1 /* PeerLink.swift */,
+				3E2F0C5B9E6679C0C6837B42 /* Ping.swift */,
 				8D4214AAB951E3166F82F7C9 /* Server.swift */,
 			);
 			path = Monitor;
@@ -854,6 +868,7 @@
 				42218C35239CB211EEEDE26B /* DeviceInfo.swift in Sources */,
 				A0A776F727F6A5F4BAC7BCFF /* DevicePictureView.swift in Sources */,
 				BFC5B2DB4CFD259697C3002E /* DockerMonitor.swift in Sources */,
+				30BBF1543C64854E6A611509 /* Downtime.swift in Sources */,
 				CB1A8E66180E92DDC6574CDE /* Format.swift in Sources */,
 				E6ADED9315EEC6BA6AEC9543 /* FramedConnection.swift in Sources */,
 				302B2680EFCB16582AC38992 /* InsightViews.swift in Sources */,
@@ -883,6 +898,7 @@
 				03296BC5468BB3801E578C9D /* Palette.swift in Sources */,
 				65E4749883127350C90984CA /* PeerLink.swift in Sources */,
 				3B26EF5D79777CE758F0C006 /* PilotlightApp.swift in Sources */,
+				4CDF4D6ECF6D45C0E8C7009D /* Ping.swift in Sources */,
 				D6624CBCDB7B868A6B0462D2 /* ProcessSampler.swift in Sources */,
 				6054587713BA22604D5112A8 /* RestartTracker.swift in Sources */,
 				D1A150A8FBFD810BD9036930 /* SampleHistory.swift in Sources */,
@@ -913,6 +929,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				253F3CCC61C48E5C1F8BF321 /* PilotlightTests.swift in Sources */,
+				0CAC968935F4E307D318980C /* ReachabilityTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -941,6 +958,7 @@
 				D92191373F4545CC5DF6CBCF /* Components.swift in Sources */,
 				ED7AD1D1F7BC7185EF692BB7 /* DeviceInfo.swift in Sources */,
 				F376D8B4A717A37EF3460A98 /* DevicePictureView.swift in Sources */,
+				A72AD2BE0259302D3A819248 /* Downtime.swift in Sources */,
 				9EB96E4048F721B78F1C92D0 /* FleetSnapshot.swift in Sources */,
 				9BC3116C9F697D9E0BE3E450 /* Format.swift in Sources */,
 				AB7896A7B5FE728222E6036E /* FramedConnection.swift in Sources */,
@@ -961,6 +979,7 @@
 				20BED991746DC4FA38F1D7F3 /* Palette.swift in Sources */,
 				9DEFD43365A87B85B7DC38B0 /* PeerLink.swift in Sources */,
 				5CB8E09E7BE76BE938BFD2DD /* PilotlightMobileApp.swift in Sources */,
+				8C3509C755FD8B9CE8C3A626 /* Ping.swift in Sources */,
 				345620692DA1820F38807FB1 /* RootView.swift in Sources */,
 				AB2815413B5405F78BBF6897 /* SampleFleet.swift in Sources */,
 				B59D50ED6CCC11AA9304B670 /* SampleHistory.swift in Sources */,
@@ -988,6 +1007,7 @@
 				DD13D3474E51A9CE4884139B /* Arrangement.swift in Sources */,
 				2DAC8DA7F96F2D7D43CD42E4 /* CloudAlerts.swift in Sources */,
 				933C73B43BC8EBB77D005D53 /* DeviceInfo.swift in Sources */,
+				EC4A615907BD12ACD2A9C4E0 /* Downtime.swift in Sources */,
 				B79C02CF8B64752CAE71DB7F /* FleetSnapshot.swift in Sources */,
 				FF6BEB6FF547CBF38FB03E9D /* Format.swift in Sources */,
 				ED9BB1665F823E93EAA448E3 /* FramedConnection.swift in Sources */,
@@ -1033,6 +1053,7 @@
 				863B2038C344CA51B059C13D /* DeviceInfo.swift in Sources */,
 				B569EB1007B6BA3693907C07 /* DevicePictureView.swift in Sources */,
 				3AC08F5ED4B8E64BD74AB627 /* DockerMonitor.swift in Sources */,
+				AB43262F7F149319FE9DBF2B /* Downtime.swift in Sources */,
 				0C06C5C186E64986400F53E3 /* Format.swift in Sources */,
 				D714B0C373D4ECF69C53E49E /* FramedConnection.swift in Sources */,
 				EAE8C63BBBBE873AA1D9BBA6 /* InsightViews.swift in Sources */,
@@ -1062,6 +1083,7 @@
 				41769316CE3508A8F0F1F8AB /* Palette.swift in Sources */,
 				ACC354754DFBED5F0007005E /* PeerLink.swift in Sources */,
 				D6E4A55FDA851DF865A8D2EE /* PilotlightApp.swift in Sources */,
+				A3C11ABEE0A128D18AB0AC79 /* Ping.swift in Sources */,
 				B874128E33CF4C3DB6D7534B /* ProcessSampler.swift in Sources */,
 				06CBBE83D5FB4B5721F24982 /* RestartTracker.swift in Sources */,
 				93E3FDD2489C2214ACCBD076 /* SampleHistory.swift in Sources */,
@@ -1278,7 +1300,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = KNMRPVJV99;
@@ -1295,7 +1317,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PL_CLOUD = "";
@@ -1440,7 +1462,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = KNMRPVJV99;
@@ -1463,7 +1485,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

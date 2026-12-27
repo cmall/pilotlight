@@ -18,6 +18,7 @@ struct StatusDot: View {
         case .reconnecting: .gray
         case .away: .gray
         case .down: .red
+        case .unanswered: .orange
         }
     }
 
@@ -28,6 +29,7 @@ struct StatusDot: View {
         case .reconnecting: "Connecting"
         case .away: "Asleep or away"
         case .down: "Down"
+        case .unanswered: "On, but Pilotlight isn't answering"
         }
     }
 }

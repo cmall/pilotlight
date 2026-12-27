@@ -79,7 +79,7 @@ extension MonitorService {
     private static func statusRank(_ server: Server) -> Int {
         switch server.status {
         case .down: 0
-        case .stressed: 1
+        case .stressed, .unanswered: 1
         case .reconnecting: 2
         case .online: 3
         case .away: 4
@@ -101,7 +101,7 @@ extension MonitorService {
             return info.isLinux ? (3, "Linux") : info.isPortable ? (1, "Mac Laptops") : (0, "Mac Desktops")
         case .status:
             switch server.status {
-            case .down, .stressed: return (0, "Needs Attention")
+            case .down, .stressed, .unanswered: return (0, "Needs Attention")
             case .online: return (1, "Online")
             case .reconnecting: return (2, "Connecting")
             case .away: return (3, "Asleep or Away")

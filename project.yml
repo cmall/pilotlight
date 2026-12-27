@@ -9,8 +9,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.7"
-    CURRENT_PROJECT_VERSION: "11"
+    MARKETING_VERSION: "1.8"
+    CURRENT_PROJECT_VERSION: "14"
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
@@ -121,6 +121,7 @@ targets:
       - path: Pilotlight/Resources/PrivacyInfo.xcprivacy
       - path: Pilotlight/Monitor/Server.swift
       - path: Pilotlight/Monitor/PeerLink.swift
+      - path: Pilotlight/Monitor/Ping.swift
       - path: Pilotlight/Monitor/MonitorService.swift
       - path: Pilotlight/Views/Components.swift
       - path: Pilotlight/Views/ServerCard.swift

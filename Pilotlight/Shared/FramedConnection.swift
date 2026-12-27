@@ -36,6 +36,11 @@ final class FramedConnection {
         }
     }
 
+    var remotePort: UInt16? {
+        guard case .hostPort(_, let port)? = connection.currentPath?.remoteEndpoint else { return nil }
+        return port.rawValue
+    }
+
     func cancel() { close(nil) }
 
     func send(_ message: WireMessage) {

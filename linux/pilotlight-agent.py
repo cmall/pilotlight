@@ -30,7 +30,7 @@ import time
 import uuid
 from collections import deque
 
-VERSION = "1.7"
+VERSION = "1.8"
 PLATFORM = "linux"
 CONFIG = os.environ.get("PILOTLIGHT_CONFIG", "/etc/pilotlight/config.json")
 STATE_DIR = os.environ.get("STATE_DIRECTORY", "/var/lib/pilotlight")
@@ -216,6 +216,11 @@ def meminfo():
 def boot_time():
     match = re.search(r"^btime (\d+)", read("/proc/stat"), re.M)
     return float(match.group(1)) if match else time.time()
+
+
+def clock_offset():
+    """What the clock says minus how long we've been on: jumps when the clock is set."""
+    return time.time() - (time.clock_gettime(time.CLOCK_BOOTTIME) if hasattr(time, "CLOCK_BOOTTIME") else time.monotonic())
 
 
 def local_address():
@@ -573,6 +578,7 @@ class Internet:
         if self.interval > 0:
             self.health["nextSpeedTest"] = max(now + random.uniform(300, 900), last + self.interval)
         self.failures, self.failing_since, self.minute = 0, None, []
+        self.offset = clock_offset()
 
     def connect_time(self):
         best = None
@@ -587,7 +593,9 @@ class Internet:
         return best
 
     def check(self):
-        health, now, latency = self.health, time.time(), self.connect_time()
+        health, latency = self.health, self.connect_time()
+        self.follow_clock()
+        now = time.time()
         health["t"], health["hasLocalNetwork"] = now, network_link() is not None
         if latency is None:
             health.pop("latencyMs", None)
@@ -616,6 +624,19 @@ class Internet:
         if health.get("isUp") and health.get("nextSpeedTest", now + 1) <= now:
             health["nextSpeedTest"] = now + self.interval
             self.test_speed()
+
+    def follow_clock(self):
+        """Without this, a Pi that starts with yesterday's time logs a day-long outage."""
+        offset = clock_offset()
+        step, self.offset = offset - self.offset, offset
+        if abs(step) < 30:
+            return
+        if self.failing_since:
+            self.failing_since += step
+        self.health["since"] += step
+        for outage in self.health["outages"]:
+            if "end" not in outage:
+                outage["start"] += step
 
     def save(self):
         try:
@@ -729,6 +750,20 @@ class Restarts:
         self.boot_id = boot_id
         self.save()
 
+    def follow_clock(self):
+        """A Raspberry Pi starts with the time it had when it stopped, until the
+        internet tells it better. Returns how far the start moved, if it did."""
+        boot = boot_time()
+        step = boot - self.boot
+        if abs(step) < 5:
+            return 0
+        for event in self.events:
+            if event["date"] == self.boot:
+                event["date"] = boot
+        self.boot = boot
+        self.save()
+        return step
+
     def save(self, ending=None):
         temporary = self.path + ".new"
         try:
@@ -780,7 +815,7 @@ class Agent:
             "protocolVersion": 1, "agentID": self.config["agentID"], "name": self.config.get("name") or socket.gethostname().split(".")[0],
             "model": model(), "chip": chip(), "osVersion": os_name(), "cpuCount": CPUS, "memoryTotal": memory.get("MemTotal", 0),
             "diskTotal": disk()[1], "bootTime": self.restarts.boot, "appVersion": VERSION, "platform": PLATFORM,
-            "portable": is_portable(), "addresses": [address] if address else [],
+            "portable": is_portable(), "bootID": self.restarts.boot_id, "addresses": [address] if address else [],
         }
         if self.form:
             result["form"] = self.form
@@ -844,9 +879,31 @@ class Agent:
             self.broadcast("sample", sample)
             if tick % 3 == 0:
                 self.broadcast("processes", processes.snapshot())
+            if tick % 5 == 0:
+                self.follow_clock()
             if tick % 30 == 0:
                 self.restarts.save()
             tick += 1
+
+    def follow_clock(self):
+        step = self.restarts.follow_clock()
+        if not step:
+            return
+        if abs(step) > 30:
+            with self.lock:
+                # The last sample may already have the right time.
+                # By identity: the last minute is in two of these lists.
+                for sample in {id(s): s for s in [*self.fine, *self.coarse, *self.bucket]}.values():
+                    if step < 0 or sample["t"] < time.time() - step / 2:
+                        sample["t"] += step
+        self.broadcast_only(wire("hello", self.hello()))
+        self.broadcast_only(wire("events", self.restarts.events))
+
+    def broadcast_only(self, message):
+        with self.lock:
+            clients = list(self.clients)
+        for client in clients:
+            client.send(frame(message))
 
     def watch_docker(self):
         """On its own thread: a slow Docker mustn't hold up anything else."""
