@@ -6,6 +6,9 @@ enum Main {
         #if DEBUG
         CloudSelfTest.runIfAsked()
         #endif
+        #if !APPSTORE
+        if BackgroundService.isRunning { BackgroundService.run() }
+        #endif
         PilotlightApp.main()
     }
 }

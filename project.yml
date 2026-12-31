@@ -9,8 +9,8 @@ options:
 
 settings:
   base:
-    MARKETING_VERSION: "1.8"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "1.9"
+    CURRENT_PROJECT_VERSION: "16"
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
@@ -50,6 +50,10 @@ targets:
   # Docker; updates itself with Sparkle. Signed with Developer ID + notarized.
   Pilotlight:
     templates: [App]
+    sources:
+      # The background service updates itself with this, from the signed app.
+      - path: mac-service.sh
+        buildPhase: resources
     dependencies:
       - package: Sparkle
     settings:

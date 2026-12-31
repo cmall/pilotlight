@@ -28,7 +28,11 @@ nonisolated final class ProcessSampler {
         return info
     }()
 
-    init() {
+    /// Asks `ps`, which may look at everyone's processes, about those this one can't read.
+    private let seesAllUsers: Bool
+
+    init(seesAllUsers: Bool = false) {
+        self.seesAllUsers = seesAllUsers
         _ = sample(systemCPU: 0, cpuCount: 1) // prime the deltas
     }
 
@@ -41,23 +45,35 @@ nonisolated final class ProcessSampler {
         var groups: [String: ProcessGroup] = [:]
         var seen = Set<pid_t>()
         var unreadable = 0
+        let others = seesAllUsers ? Self.readWithPS() : [:]
 
         for pid in pids where pid > 0 {
-            guard let usage = Self.rusage(pid) else { unreadable += 1; continue }
+            let cpuNanos: UInt64, memory: UInt64, startTime: UInt64
+            if let usage = Self.rusage(pid) {
+                cpuNanos = toNanos(usage.ri_user_time + usage.ri_system_time)
+                memory = usage.ri_phys_footprint
+                startTime = usage.ri_proc_start_abstime
+            } else if let other = others[pid] {
+                (cpuNanos, memory, startTime) = (other.cpuNanos, other.memory, 0)
+                // Less CPU time than before: another process with a reused number.
+                if let p = previous[pid], cpuNanos < p.cpuNanos { identities[pid] = nil }
+            } else {
+                unreadable += 1
+                continue
+            }
             seen.insert(pid)
-            let cpuNanos = toNanos(usage.ri_user_time + usage.ri_system_time)
             var cores = 0.0
             if let p = previous[pid], nowTicks > p.at, cpuNanos >= p.cpuNanos {
                 cores = Double(cpuNanos - p.cpuNanos) / Double(toNanos(nowTicks - p.at))
             }
             previous[pid] = Previous(cpuNanos: cpuNanos, at: nowTicks)
 
-            let identity = identity(for: pid, startTime: usage.ri_proc_start_abstime)
+            let identity = identity(for: pid, startTime: startTime)
             var group = groups[identity.group] ?? ProcessGroup(name: identity.group, detail: identity.detail,
                                                                pid: pid, count: 0, cpu: 0, memory: 0)
             group.count += 1
             group.cpu += cores
-            group.memory += usage.ri_phys_footprint
+            group.memory += memory
             if group.count > 1 { group.pid = nil }
             groups[identity.group] = group
         }
@@ -81,6 +97,36 @@ nonisolated final class ProcessSampler {
             hiddenCPU: max(0, systemCPU * Double(cpuCount) - visibleCPU),
             visibleMemory: visibleMemory
         )
+    }
+
+    struct Reading: Equatable { var cpuNanos: UInt64, memory: UInt64 }
+
+    private static func readWithPS() -> [pid_t: Reading] {
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/ps")
+        process.arguments = ["-axo", "pid=,time=,rss="]
+        process.environment = ["LC_ALL": "C"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return [:] }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return parsePS(String(decoding: data, as: UTF8.self))
+    }
+
+    /// Lines like `  123  61:02.34  5120`: number, minutes and seconds of CPU time, kilobytes.
+    static func parsePS(_ text: String) -> [pid_t: Reading] {
+        var result: [pid_t: Reading] = [:]
+        for line in text.split(separator: "\n") {
+            let fields = line.split(separator: " ")
+            guard fields.count == 3, let pid = pid_t(fields[0]), let kilobytes = UInt64(fields[2]) else { continue }
+            let parts = fields[1].split(separator: ":").map { Double($0) }
+            guard !parts.isEmpty, !parts.contains(nil) else { continue }
+            let seconds = parts.reduce(0) { $0 * 60 + $1! }
+            result[pid] = Reading(cpuNanos: UInt64(seconds * 1e9), memory: kilobytes * 1024)
+        }
+        return result
     }
 
     private func toNanos(_ ticks: UInt64) -> UInt64 {

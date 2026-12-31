@@ -29,18 +29,24 @@ private struct GeneralSettings: View {
         @Bindable var settings = model.settings
         Form {
             Section {
-                Toggle("Share this Mac's stats", isOn: $settings.shareThisMac)
-                TextField("Name", text: $settings.displayName, prompt: Text(AppSettings.computerName))
-                    .disabled(!settings.shareThisMac)
-                TextField("Port", value: $settings.port, format: .number.grouping(.never))
-                    .disabled(!settings.shareThisMac)
-                LabeledContent("Status") {
-                    Text(sharingStatus).foregroundStyle(.secondary)
+                if BackgroundService.isInstalled {
+                    LabeledContent("Sharing", value: "By the background service")
+                } else {
+                    Toggle("Share this Mac's stats", isOn: $settings.shareThisMac)
+                    TextField("Name", text: $settings.displayName, prompt: Text(AppSettings.computerName))
+                        .disabled(!settings.shareThisMac)
+                    TextField("Port", value: $settings.port, format: .number.grouping(.never))
+                        .disabled(!settings.shareThisMac)
+                    LabeledContent("Status") {
+                        Text(sharingStatus).foregroundStyle(.secondary)
+                    }
                 }
             } header: {
                 Text("This Mac")
             } footer: {
-                Text("Turn this on for each Mac mini you want to watch.")
+                Text(BackgroundService.isInstalled
+                     ? "It runs whether or not anyone is logged in, and updates itself."
+                     : "Turn this on for each Mac mini you want to watch.")
             }
 
             Section {

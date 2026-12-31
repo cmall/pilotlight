@@ -69,8 +69,14 @@ xcodebuild -scheme Pilotlight -derivedDataPath .build/dd CODE_SIGN_IDENTITY=- CO
 4. Allow **Local Network** access when macOS asks (System Settings › Privacy & Security › Local Network).
 5. For alerts on your phone, use Pilotlight for iPhone (below), or install ntfy, subscribe to a hard-to-guess topic, and paste `https://ntfy.sh/<topic>` into Settings › Alerts.
 
-### Important limitation for headless Minis
-App Store apps can't install a background daemon, so Pilotlight runs only while a user is logged in. Turn on automatic login on each Mini. With FileVault on, macOS skips auto-login after a restart until someone unlocks the disk. The *down* alert from the other Macs still fires, but the restart report arrives only after someone logs in. If that matters, a separate Developer ID build with a launch daemon could cover it later.
+### Without anyone logged in
+The app runs only while the account that opened it is logged in. For a server, install the background service instead, from an administrator account on it:
+```
+curl -fsSL https://github.com/cmall/pilotlight/raw/main/mac-service.sh | sudo bash
+```
+It starts with the Mac, takes over the settings and history of the Pilotlight that was there (or asks for the network key), and updates itself. It runs as the administrator, not as root, so it sees every process but only that account's Docker and media app settings. It shares the Mac; it doesn't monitor others or send alerts. To remove it, use `sudo bash -s -- --uninstall`.
+
+With FileVault on, nothing runs after a restart until someone unlocks the disk. The App Store edition can't install a service.
 
 ## Layout
 ```
@@ -81,6 +87,7 @@ Pilotlight/
   Monitor/    PeerLink (NWConnection), MonitorService (discovery, reconnects, alert logic), Alerter, Server
   Views/      SwiftUI: dashboard, charts (Canvas), settings, menu bar, onboarding
 update.sh     Updates a Mac or Linux machine, whatever version it has
+mac-service.sh  Runs Pilotlight on a Mac with nobody logged in
 linux/        Linux agent and installer
 windows/      Windows agent and installer
 PilotlightMobile/

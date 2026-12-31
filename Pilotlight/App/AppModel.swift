@@ -106,7 +106,7 @@ final class AppModel {
         guard started else { return }
         agent.keepTailscaleRunning = settings.keepTailscaleRunning
         agent.configure(.init(
-            enabled: settings.shareThisMac,
+            enabled: settings.shareThisMac && !BackgroundService.isInstalled,
             name: settings.trimmedName,
             port: settings.validPort,
             networkKey: settings.networkKey,

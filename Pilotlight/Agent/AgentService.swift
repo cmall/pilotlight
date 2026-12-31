@@ -28,9 +28,9 @@ final class AgentService {
 
     @ObservationIgnored let restartTracker: RestartTracker
     let media = MediaCollector()
-    let internet = InternetMonitor()
+    let internet: InternetMonitor
     @ObservationIgnored private let sampler = SystemSampler()
-    @ObservationIgnored private let processSampler = ProcessSampler()
+    @ObservationIgnored private let processSampler: ProcessSampler
     @ObservationIgnored private let dockerMonitor = DockerMonitor()
     @ObservationIgnored private var detailTicks = 0
     @ObservationIgnored private var isAsleep = false
@@ -59,8 +59,11 @@ final class AgentService {
     var events: [HostEvent] { restartTracker.events }
     var isSharing: Bool { config?.enabled == true }
 
-    init(restartTracker: RestartTracker = RestartTracker()) {
+    init(restartTracker: RestartTracker = RestartTracker(), internet: InternetMonitor = InternetMonitor(),
+         seesAllUsers: Bool = false) {
         self.restartTracker = restartTracker
+        self.internet = internet
+        processSampler = ProcessSampler(seesAllUsers: seesAllUsers)
         server = AgentServer { [weak self] in self?.greeting() ?? [] }
         server.onStateChange = { [weak self] state in
             self?.serverState = state
@@ -89,23 +92,16 @@ final class AgentService {
         internet.onChange = { [weak self] health in self?.server.broadcast(.internet(health)) }
         internet.start()
 
+        guard !BackgroundService.isRunning else { return } // It has its own ways to hear about these.
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.restartTracker.markPoweringOff() }
         }
         center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.isAsleep = true
-                self?.server.broadcast(.asleep)
-                self?.internet.setAsleep(true)
-            }
+            MainActor.assumeIsolated { self?.setAsleep(true) }
         }
         center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.isAsleep = false
-                self?.internet.setAsleep(false)
-                self?.checkConnections()
-            }
+            MainActor.assumeIsolated { self?.setAsleep(false) }
         }
     }
 
@@ -120,6 +116,18 @@ final class AgentService {
             server.stop()
             endActivity()
         }
+    }
+
+    func setAsleep(_ asleep: Bool) {
+        isAsleep = asleep
+        if asleep { server.broadcast(.asleep) }
+        internet.setAsleep(asleep)
+        if !asleep { checkConnections() }
+    }
+
+    func serviceWillStop() {
+        restartTracker.markPoweringOff()
+        server.stop()
     }
 
     func appWillTerminate() {

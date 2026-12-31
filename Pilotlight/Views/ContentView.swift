@@ -297,7 +297,7 @@ struct ThisMacFooter: View {
 
     private var text: String {
         switch model.agent.serverState {
-        case .stopped: return "Not sharing this Mac"
+        case .stopped: return BackgroundService.isInstalled ? "Shared by the background service" : "Not sharing this Mac"
         case .starting: return "Starting…"
         case .ready:
             let n = model.agent.monitorCount
@@ -310,6 +310,7 @@ struct ThisMacFooter: View {
         switch model.agent.serverState {
         case .ready: "dot.radiowaves.left.and.right"
         case .failed: "exclamationmark.triangle"
+        case .stopped where BackgroundService.isInstalled: "dot.radiowaves.left.and.right"
         default: "antenna.radiowaves.left.and.right.slash"
         }
     }
